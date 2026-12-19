@@ -18,6 +18,7 @@ html, body { margin: 0; height: 100%; background: #eee; font: 14px system-ui, sa
   </div>
   <div class="hud-demo">MMP Wuji Hand 2: cube reorientation</div>
   <div class="choice"><span class="lbl">Physics</span><span class="seg"><button id="p-wasm" title="the CPU engine compiled to WebAssembly">CPU</button><button id="p-gpu" title="the CUDA kernels ported to WebGPU">WebGPU</button></span></div>
+  <div class="hint" id="gpu-note">WebGPU physics for the hand is coming soon: it runs on the CPU for now. WebGPU rendering (the path tracer, below) works.</div>
   <div class="choice"><span class="lbl">Rendering</span><span class="seg"><button id="b-gl" title="pytinyopengl3's renderer on WebGL2">WebGL2</button><button id="b-pt" title="tiny path tracer on WebGPU">WebGPU (path tracer)</button></span></div>
   <div id="status"></div>
   <div class="buttons"><button id="btn-run">Pause</button><button id="btn-reset" title="A new episode (R)">New episode</button></div>
@@ -115,7 +116,7 @@ try {
   physics.cpu.button.title = `The WebAssembly core did not load: ${e.message}`;
 }
 physics.gpu.button.disabled = true;
-physics.gpu.button.title = 'The hand is not ported to WebGPU yet (it needs tds_bake to emit WGSL).';
+physics.gpu.button.title = 'WebGPU physics for the hand is coming soon; it runs on the CPU for now.';
 physics.cpu.button.onclick = () => { physicsChoice = sim ? 'cpu' : null; show(); };
 if (!navigator.gpu) { $('b-pt').disabled = true; $('b-pt').title = 'This browser has no WebGPU.'; }
 const show = () => {
