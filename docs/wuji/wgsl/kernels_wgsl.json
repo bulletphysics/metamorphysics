@@ -1,0 +1,156 @@
+{
+ "format": "tds_kernels_wgsl",
+ "version": 1,
+ "name": "wuji_hand2_cube_s2_p4_cs1_dr10_h30_ls0_0005_tf1_resp",
+ "source": "kernels_cuda.cu",
+ "constants": {
+  "dt": 0.005,
+  "iterations": 20,
+  "num_contacts": 0,
+  "substeps": 2
+ },
+ "functions": {
+  "prepare": {
+   "file": "kernels_prepare.wgsl",
+   "entries": [
+    "prepare_0",
+    "prepare_1"
+   ],
+   "bindings": [
+    "state",
+    "control",
+    "contacts",
+    "params",
+    "rows",
+    "scratch"
+   ],
+   "inputs": [
+    {
+     "name": "state",
+     "dim": 53
+    },
+    {
+     "name": "control",
+     "dim": 80
+    },
+    {
+     "name": "contacts",
+     "dim": 972
+    },
+    {
+     "name": "params",
+     "dim": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rows",
+     "dim": 2675
+    }
+   ],
+   "scratch_dim": 15
+  },
+  "step": {
+   "file": "kernels_step.wgsl",
+   "entries": [
+    "step_0",
+    "step_1",
+    "step_2"
+   ],
+   "bindings": [
+    "state",
+    "control",
+    "contacts",
+    "rows",
+    "impulses",
+    "params",
+    "next_state",
+    "impulses_next",
+    "scratch"
+   ],
+   "inputs": [
+    {
+     "name": "state",
+     "dim": 53
+    },
+    {
+     "name": "control",
+     "dim": 80
+    },
+    {
+     "name": "contacts",
+     "dim": 972
+    },
+    {
+     "name": "rows",
+     "dim": 2675
+    },
+    {
+     "name": "impulses",
+     "dim": 189
+    },
+    {
+     "name": "params",
+     "dim": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "next_state",
+     "dim": 53
+    },
+    {
+     "name": "impulses_next",
+     "dim": 189
+    }
+   ],
+   "scratch_dim": 132
+  },
+  "poses": {
+   "file": "kernels_poses.wgsl",
+   "entries": [
+    "poses_0"
+   ],
+   "bindings": [
+    "state",
+    "poses"
+   ],
+   "inputs": [
+    {
+     "name": "state",
+     "dim": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "poses",
+     "dim": 196
+    }
+   ],
+   "scratch_dim": 0
+  },
+  "links": {
+   "file": "kernels_links.wgsl",
+   "entries": [
+    "links_0"
+   ],
+   "bindings": [
+    "state",
+    "links"
+   ],
+   "inputs": [
+    {
+     "name": "state",
+     "dim": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "links",
+     "dim": 238
+    }
+   ],
+   "scratch_dim": 0
+  }
+ }
+}

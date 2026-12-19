@@ -17,13 +17,13 @@ html, body { margin: 0; height: 100%; background: #eee; font: 14px system-ui, sa
     <button class="hud-close" type="button" aria-label="Close settings" title="Close (H or Esc)">&times;</button>
   </div>
   <div class="hud-demo">MMP Wuji Hand 2: cube reorientation</div>
-  <div class="choice"><span class="lbl">Physics</span><span class="seg"><button id="p-wasm" title="the CPU engine compiled to WebAssembly">CPU</button><button id="p-gpu" title="the CUDA kernels ported to WebGPU">WebGPU</button></span></div>
-  <div class="hint" id="gpu-note">WebGPU physics for the hand is coming soon: it runs on the CPU for now. WebGPU rendering (the path tracer, below) works.</div>
+  <div class="choice"><span class="lbl">Physics</span><span class="seg"><button id="p-wasm" title="the CPU engine compiled to WebAssembly">CPU</button><button id="p-gpu" title="the CUDA kernels ported to WebGPU: a grid of hands, each its own world">WebGPU</button></span></div>
+  <div class="choice" id="hands-row" style="display: none"><span class="lbl">Hands</span><span class="seg" id="hands-seg"><button data-hands="1">1</button><button data-hands="4">4</button><button data-hands="16">16</button><button data-hands="64">64</button></span></div>
   <div class="choice"><span class="lbl">Rendering</span><span class="seg"><button id="b-gl" title="pytinyopengl3's renderer on WebGL2">WebGL2</button><button id="b-pt" title="tiny path tracer on WebGPU">WebGPU (path tracer)</button></span></div>
   <div id="status"></div>
   <div class="buttons"><button id="btn-run">Pause</button><button id="btn-reset" title="A new episode (R)">New episode</button></div>
   <div class="more"><a href="https://erwincoumans.github.io/tinypathtracer/" target="_blank" rel="noopener">tiny path tracer demos ↗</a></div>
-  <div class="hint help-keys">Left-drag orbit · right-drag the cube to pull it (elsewhere: pan) · wheel zoom · double-click or C: camera · Space: run/pause · R: new episode · H: this panel · B/N: scenes</div>
+  <div class="hint help-keys">Left-drag orbit · right-drag a cube to pull it (elsewhere: pan) · wheel zoom · double-click or C: camera · Space: run/pause · R: new episode · H: this panel · B/N: scenes</div>
   <div class="hint help-touch">Drag the cube to pull it, or the view to look around · two fingers zoom and pan · double-tap resets the view · swipe this panel down to close it</div>
 </div>
 <div id="hud-pill">
@@ -33,22 +33,24 @@ html, body { margin: 0; height: 100%; background: #eee; font: 14px system-ui, sa
   <div class="pill-title">Metamorphysics <span>· MMP Wuji Hand 2</span></div>
 </div>
 <script type="module">
-// MMP Wuji Hand 2: the trained cube-reorientation policy on one hand. Physics: the CPU core (wuji_core.wasm:
-// hand_task.cu's device code and tds_bake's generated kernels, verbatim, compiled to WebAssembly; wuji_sim.js).
+// MMP Wuji Hand 2: the trained cube-reorientation policy. Physics: the CPU core, one hand (wuji_core.wasm: hand_task.cu's
+// device code and tds_bake's generated kernels, verbatim, compiled to WebAssembly; wuji_sim.js), or WebGPU, a grid of
+// hands, each its own world (wuji_gpu.js: hand_task.cu's kernels, tds_bake's and the actor in WGSL).
 // Rendering: TinyRenderer, pytinyopengl3's rasterizer on WebGL2 or tinypathtracer on WebGPU.
-// ?render=webgl2|pathtracer, ?seed=N, ?paused
+// ?render=webgl2|pathtracer, ?physics=cpu|webgpu, ?hands=16 (WebGPU: 1 to 1024), ?seed=N, ?paused
 import { TinyRenderer } from '../tinyrenderer/tiny_renderer.js';
 import { loadWujiScene } from './wuji_scene.js';
 import { forwardKinematics, quatWxyzToR, rToQuat } from './hand_fk.js';
 import { setupHud, loadingScreen } from '../js/hud.js';
 import { WujiSim } from './wuji_sim.js';
+import { WujiGpuKernels, WujiGpuSim } from './wuji_gpu.js';
 import { pickBox, toLocal, toWorld } from '../js/picking.js';
 import { quatRotate } from '../tinyrenderer/tiny_camera.js';
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const view = $('viewport');
 setupHud({ viewport: view });
-const loading = loadingScreen('MMP Wuji Hand 2: cube reorientation');
+let loading = loadingScreen('MMP Wuji Hand 2: cube reorientation');
 loading.set('Starting the renderer...', 0.05);
 const backend = params.get('render') || params.get('backend') || (navigator.gpu ? 'pathtracer' : 'webgl2');
 let r;
@@ -65,31 +67,98 @@ const { P, R } = forwardKinematics(model.tree, model.default_q, model.mount_pos_
 for (const [link, id] of Object.entries(scene.links)) r.write_single_instance_transform_to_cpu(P[link], rToQuat(R[link]), id);
 r.write_single_instance_transform_to_cpu([-0.108, 0.0072, 0.5616], [0, 0, 0, 1], scene.cube);
 r.write_single_instance_transform_to_cpu([-0.108, 0.0072, 0.6666], [0, 0, 0, 1], scene.goal);
-r.camera.home = { target: [...r.camera.target], distance: r.camera.distance, yaw: r.camera.yaw, pitch: r.camera.pitch };
-// Right-drag the cube (or touch it): it follows the pointer, pulled by its velocity before each policy step; the policy
-// catches it again (it trained with pushes); pulled out of the hand, the episode ends as a drop.
+const home1 = { target: [...r.camera.target], distance: r.camera.distance, yaw: r.camera.yaw, pitch: r.camera.pitch };
+r.camera.home = { ...home1, target: [...home1.target] };
+
+// The hands' instances: hand 0 is the scene's; WebGPU's grid adds more (the same shapes and colours), and hides the
+// ones it does not use below the floor
+const SPACING = [0.3, 0.24], HIDDEN = [0, 0, -50];   // (m: along the hand, across it)
+const handInst = [{ links: scene.links, cube: scene.cube, goal: scene.goal }];
+function ensureHands(n) {
+  const copy = (id) => { const i = r.instances[id]; return r.register_graphics_instance(i.shape, HIDDEN, [0, 0, 0, 1], i.color, i.scale); };
+  while (handInst.length < n) {
+    const links = {};
+    for (const [link, id] of Object.entries(scene.links)) links[link] = copy(id);
+    handInst.push({ links, cube: copy(scene.cube), goal: copy(scene.goal) });
+  }
+}
+const gridSize = (n) => Math.ceil(Math.sqrt(n));
+function gridOffset(h, n) {
+  const G = gridSize(n), gx = h % G, gy = Math.floor(h / G);
+  return [(gx - (G - 1) / 2) * SPACING[0], (gy - (G - 1) / 2) * SPACING[1], 0];
+}
+// hand h's bodies from poses (35 x 7 floats from base), moved by off
+function showHand(h, p, base, off) {
+  const inst = handInst[h];
+  const put = (body, id) => {
+    const o = base + body * 7;
+    r.write_single_instance_transform_to_cpu([p[o] + off[0], p[o + 1] + off[1], p[o + 2] + off[2]], [p[o + 3], p[o + 4], p[o + 5], p[o + 6]], id);
+  };
+  for (const [link, id] of Object.entries(inst.links)) put(Number(link), id);
+  put(33, inst.cube);
+  put(34, inst.goal);
+}
+function hideHand(h) {
+  const inst = handInst[h];
+  for (const id of [...Object.values(inst.links), inst.cube, inst.goal]) r.write_single_instance_transform_to_cpu(HIDDEN, [0, 0, 0, 1], id);
+}
+// the camera: the single hand's view, or the grid's
+function frameCamera(n) {
+  const G = gridSize(n);
+  const t = G > 1 ? [home1.target[0] + 0.04, home1.target[1], home1.target[2] - 0.05] : [...home1.target];
+  const home = { ...home1, target: t, distance: home1.distance * (1 + 1.1 * (G - 1)), pitch: G > 1 ? -38 : home1.pitch };
+  r.camera.home = home;
+  r.camera.reset();
+}
+
+// Right-drag a cube (or touch it): it follows the pointer, pulled by its velocity before each policy step; the policy
+// catches it again (it trained with pushes); pulled out of the hand, the episode ends as a drop. With WebGPU physics,
+// the picked hand's cube.
 let drag = null;
 const cubeAsPose = () => {
   const p = sim.poses(), o = 33 * 7, h = sim.cubeHalf();
   return new Float32Array([0, 0, 0, 0, 0, 0, 0, 1, p[o], p[o + 1], p[o + 2], h, p[o + 3], p[o + 4], p[o + 5], p[o + 6]]);
 };
+// every hand's cube as a body (8 floats: position, half extent, quaternion), body 0 a placeholder
+function gpuCubesAsPoses() {
+  const n = gpu.sim.N, p = gpu.poses, h = gpu.sim.cubeHalf();
+  const out = new Float32Array(8 * (n + 1));
+  out[7] = 1;
+  for (let w = 0; w < n; w++) {
+    const o = w * 245 + 33 * 7, off = gridOffset(w, n), b = 8 * (w + 1);
+    out.set([p[o] + off[0], p[o + 1] + off[1], p[o + 2] + off[2], h, p[o + 3], p[o + 4], p[o + 5], p[o + 6]], b);
+  }
+  return out;
+}
 r.camera.attach(view, () => {}, (e, x, y) => {
+  const ray = r.camera.ray(x, y, view.clientWidth, view.clientHeight);
+  const moveTo = (mx, my) => {
+    const rr = r.camera.ray(mx, my, view.clientWidth, view.clientHeight);
+    drag.target = [0, 1, 2].map((k) => rr.origin[k] + rr.dir[k] * drag.t);
+  };
+  if (physicsChoice === 'gpu') {
+    if (!gpu.sim || !gpu.poses) return null;
+    const poses = gpuCubesAsPoses(), n = gpu.sim.N;
+    const hit = pickBox(poses, n + 1, ray);
+    if (!hit) return null;
+    const world = hit.id - 1, sim_ = gpu.sim;
+    drag = { world, local: toLocal(poses, hit.id, hit.point), target: hit.point, t: hit.t };
+    const send = () => {
+      const off = gridOffset(world, n);
+      sim_.setPull({ world, local: drag.local, target: drag.target.map((v, k) => v - off[k]) });
+    };
+    send();
+    return { move(mx, my) { moveTo(mx, my); send(); }, end() { drag = null; sim_.setPull(null); } };
+  }
   if (!sim) return null;
   const poses = cubeAsPose();
-  const ray = r.camera.ray(x, y, view.clientWidth, view.clientHeight);
   const hit = pickBox(poses, 2, ray);
   if (!hit) return null;
   drag = { local: toLocal(poses, 1, hit.point), target: hit.point, t: hit.t };
-  return {
-    move(mx, my) {
-      const rr = r.camera.ray(mx, my, view.clientWidth, view.clientHeight);
-      drag.target = [0, 1, 2].map((k) => rr.origin[k] + rr.dir[k] * drag.t);
-    },
-    end() { drag = null; },
-  };
+  return { move: moveTo, end() { drag = null; } };
 });
 function pullCube() {
-  if (!drag) return;
+  if (!drag || physicsChoice !== 'cpu') return;
   const at = toWorld(cubeAsPose(), 1, drag.local);
   let v = [0, 1, 2].map((k) => (drag.target[k] - at[k]) * 10);
   const s = Math.hypot(...v), max = 1.5;   // (m/s)
@@ -103,25 +172,110 @@ function pullCube() {
 }
 window.addEventListener('resize', () => r.resize());
 
-// The physics: the CPU core now; the WebGPU one needs tds_bake to emit WGSL
+// The physics: the CPU core (one hand), or WebGPU (a grid of hands; its kernels compile the first time it is chosen)
 loading.set('Loading the physics and the policy (WebAssembly)...', 0.7);
 const physics = { cpu: { button: $('p-wasm') }, gpu: { button: $('p-gpu') } };
 let sim = null, physicsChoice = null, running = !params.has('paused');
+const seed0 = parseInt(params.get('seed') || '1', 10);
 try {
   sim = await WujiSim.create();
-  sim.reset(parseInt(params.get('seed') || '1', 10));
+  sim.reset(seed0);
   physicsChoice = 'cpu';
 } catch (e) {
   physics.cpu.button.disabled = true;
   physics.cpu.button.title = `The WebAssembly core did not load: ${e.message}`;
 }
-physics.gpu.button.disabled = true;
-physics.gpu.button.title = 'WebGPU physics for the hand is coming soon; it runs on the CPU for now.';
-physics.cpu.button.onclick = () => { physicsChoice = sim ? 'cpu' : null; show(); };
+const gpu = { kernels: null, sim: null, poses: null, pending: false, error: null, hands: 16, counters: null };
+const handsParam = parseInt(params.get('hands') || '16', 10);
+gpu.hands = Math.max(1, Math.min(1024, Number.isFinite(handsParam) ? handsParam : 16));
+// whether this browser can run the WebGPU physics (tds_bake's step binds 9 storage buffers)
+async function gpuSupport() {
+  if (!navigator.gpu) return 'This browser has no WebGPU.';
+  let a = null;
+  try { a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); } catch (e) { /* (none) */ }
+  if (!a) return 'No WebGPU adapter (Chrome on Linux needs WebGPU turned on: see tools/chrome.sh).';
+  const n = a.limits.maxStorageBuffersPerShaderStage;
+  if (n < 9) return `This GPU binds ${n} storage buffers a kernel; tds_bake's step kernel needs 9.`;
+  return null;
+}
+gpu.error = await gpuSupport();
+if (gpu.error) { physics.gpu.button.disabled = true; physics.gpu.button.title = gpu.error; }
+
+// WebGPU: the kernels (once), then a sim of n hands
+async function startGpu(n, progress) {
+  if (!gpu.kernels) {
+    gpu.kernels = await WujiGpuKernels.create({ onProgress: (text, f) => progress(text, f) });
+    gpu.kernels.device.lost.then((info) => {
+      gpu.error = `The WebGPU device was lost: ${info.message}`;
+      physics.gpu.button.disabled = true; physics.gpu.button.title = gpu.error;
+      if (physicsChoice === 'gpu') usePhysics('cpu');
+    });
+  }
+  const old = gpu.sim;
+  gpu.sim = await WujiGpuSim.create({ numWorlds: n, kernels: gpu.kernels });
+  gpu.sim.reset(gpu.seed ?? seed0);
+  gpu.seed = gpu.seed ?? seed0;
+  gpu.poses = null;
+  gpu.counters = null;
+  gpu.hands = n;
+  if (old) setTimeout(() => old.destroy(), 2000);   // (after its readbacks)
+  ensureHands(n);
+  requestPoses();
+}
+function requestPoses() {
+  if (gpu.pending || !gpu.sim) return;
+  gpu.pending = true;
+  const s = gpu.sim;
+  s.poses().then((p) => { if (s === gpu.sim) { gpu.poses = p; gpu.fresh = true; } })
+    .catch(() => {}).finally(() => { gpu.pending = false; });
+}
+function layoutHands() {
+  const n = physicsChoice === 'gpu' ? gpu.hands : 1;
+  for (let h = n; h < handInst.length; h++) hideHand(h);
+  frameCamera(n);
+}
+async function usePhysics(which) {
+  if (which === 'gpu' && !gpu.error) {
+    if (!gpu.sim) {
+      const first = !gpu.kernels;
+      loading = loadingScreen('MMP Wuji Hand 2 on WebGPU');
+      loading.set(first ? 'Compiling the WebGPU kernels (the first time takes a while)...' : 'Starting the hands...', 0.05);
+      try {
+        await startGpu(gpu.hands, (text, f) => loading.set(text, 0.05 + 0.9 * f));
+      } catch (e) {
+        gpu.error = `The WebGPU physics did not start: ${e.message}`;
+        physics.gpu.button.disabled = true; physics.gpu.button.title = gpu.error;
+        console.error(e);
+      }
+      loading.done();
+    }
+    if (gpu.sim) { physicsChoice = 'gpu'; requestPoses(); }
+  } else if (which === 'cpu' && sim) {
+    physicsChoice = 'cpu';
+    if (gpu.sim) gpu.sim.setPull(null);
+  }
+  simAhead = 0;
+  layoutHands();
+  if (physicsChoice === 'cpu' && sim) showHand(0, sim.poses(), 0, [0, 0, 0]);
+  show();
+}
+async function setHands(n) {
+  if (n === gpu.hands && gpu.sim) return;
+  gpu.hands = n;
+  if (physicsChoice !== 'gpu') { show(); return; }
+  await startGpu(n, () => {});
+  layoutHands();
+  show();
+}
+physics.cpu.button.onclick = () => usePhysics('cpu');
+physics.gpu.button.onclick = () => usePhysics('gpu');
+for (const b of $('hands-seg').querySelectorAll('button')) b.onclick = () => setHands(Number(b.dataset.hands));
 if (!navigator.gpu) { $('b-pt').disabled = true; $('b-pt').title = 'This browser has no WebGPU.'; }
 const show = () => {
   physics.cpu.button.setAttribute('aria-pressed', String(physicsChoice === 'cpu'));
-  physics.gpu.button.setAttribute('aria-pressed', 'false');
+  physics.gpu.button.setAttribute('aria-pressed', String(physicsChoice === 'gpu'));
+  $('hands-row').style.display = physicsChoice === 'gpu' ? '' : 'none';
+  for (const b of $('hands-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.hands) === gpu.hands));
   $('b-gl').setAttribute('aria-pressed', String(r.backend === 'webgl2'));
   $('b-pt').setAttribute('aria-pressed', String(r.backend === 'pathtracer'));
 };
@@ -129,50 +283,85 @@ $('b-gl').onclick = async () => { await r.set_backend('webgl2'); show(); };
 $('b-pt').onclick = async () => { await r.set_backend('pathtracer'); show(); };
 $('btn-run').onclick = () => { running = !running; $('btn-run').textContent = running ? 'Pause' : 'Run'; };
 $('btn-run').textContent = running ? 'Pause' : 'Run';
-$('btn-reset').onclick = () => { if (sim) { sim.reset((Math.random() * 1e9) | 0); simAhead = 0; } };
+$('btn-reset').onclick = () => {
+  const s = (Math.random() * 1e9) | 0;
+  if (physicsChoice === 'gpu' && gpu.sim) { gpu.seed = s; gpu.sim.reset(s); requestPoses(); }
+  else if (sim) sim.reset(s);
+  simAhead = 0;
+};
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); $('btn-run').click(); }
   else if (e.code === 'KeyR') $('btn-reset').click();
   else if (e.code === 'KeyC') r.camera.reset();
 });
+let simAhead = 0;
+const wantGpu = (params.get('physics') || '').toLowerCase() === 'webgpu' || params.get('physics') === 'gpu';
+if (wantGpu && !gpu.error) {
+  loading.set('Compiling the WebGPU kernels (the first time takes a while)...', 0.75);
+  try {
+    await startGpu(gpu.hands, (text, f) => loading.set(text, 0.75 + 0.2 * f));
+    physicsChoice = 'gpu';
+  } catch (e) {
+    gpu.error = `The WebGPU physics did not start: ${e.message}`;
+    physics.gpu.button.disabled = true; physics.gpu.button.title = gpu.error;
+    console.error(e);
+  }
+}
+layoutHands();
 show();
 loading.done();
 
-// One policy step a 20 ms of wall time (at most 5 a frame); the poses of the last one drawn
-let simAhead = 0, last = performance.now(), stepMs = 0, fpsT = 0, fpsN = 0;
+// One policy step a 20 ms of wall time (at most 5 a frame); the poses of the last one drawn. WebGPU: the steps are
+// queued on the GPU, the poses read back asynchronously (drawn when they arrive)
+let last = performance.now(), stepMs = 0, fpsT = 0, fpsN = 0, statusBusy = false;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (sim && physicsChoice === 'cpu' && running) {
+  if (running && physicsChoice) {
     simAhead -= dt;
     let n = 0;
-    const t0 = performance.now();
-    while (simAhead < 0 && n < 5) { pullCube(); sim.step(); simAhead += 0.02; n++; }
-    if (n) stepMs = (performance.now() - t0) / n;
-    if (simAhead < -0.1) simAhead = 0;
-    if (n) {
-      const p = sim.poses();
-      for (const [link, id] of Object.entries(scene.links)) {
-        const o = link * 7;
-        r.write_single_instance_transform_to_cpu([p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5], p[o + 6]], id);
-      }
-      for (const [body, id] of [[33, scene.cube], [34, scene.goal]]) {
-        const o = body * 7;
-        r.write_single_instance_transform_to_cpu([p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5], p[o + 6]], id);
-      }
+    if (physicsChoice === 'cpu' && sim) {
+      const t0 = performance.now();
+      while (simAhead < 0 && n < 5) { pullCube(); sim.step(); simAhead += 0.02; n++; }
+      if (n) stepMs = (performance.now() - t0) / n;
+    } else if (physicsChoice === 'gpu' && gpu.sim) {
+      while (simAhead < 0 && n < 5) { simAhead += 0.02; n++; }
+      if (n) { gpu.sim.step(n); requestPoses(); }
     }
+    if (simAhead < -0.1) simAhead = 0;
+    if (n && physicsChoice === 'cpu') showHand(0, sim.poses(), 0, [0, 0, 0]);
+  }
+  if (physicsChoice === 'gpu' && gpu.fresh && gpu.poses) {
+    gpu.fresh = false;
+    const nh = gpu.sim.N;
+    for (let h = 0; h < nh; h++) showHand(h, gpu.poses, h * 245, gridOffset(h, nh));
   }
   r.render();
   fpsT += dt; fpsN++;
   if (fpsT > 0.5) {
-    const c = sim ? sim.counters() : null;
-    $('status').textContent = c ? `${c.goals} goals in this episode (${c.episodeTime.toFixed(1)} s of 60) · ${c.goalsTotal} in all · ` +
-      `${c.drops} drops · ${(fpsN / fpsT).toFixed(0)} FPS · ${(stepMs * 1000).toFixed(0)} µs a step` : 'No physics.';
+    const fps = (fpsN / fpsT).toFixed(0);
+    if (physicsChoice === 'gpu' && gpu.sim) {
+      if (!statusBusy) {
+        statusBusy = true;
+        const s = gpu.sim;
+        s.counters().then((c) => {
+          if (s !== gpu.sim) return;
+          const w = c.world(0), n = c.numWorlds;
+          $('status').textContent = `${n} hand${n > 1 ? 's' : ''} on WebGPU: ${(c.total.goals / n).toFixed(1)} goals a hand in this episode ` +
+            `(${w.episodeTime.toFixed(1)} s of 60) · ${c.total.goalsTotal} in all · ${c.total.drops} drops · ${fps} FPS`;
+        }).catch(() => {}).finally(() => { statusBusy = false; });
+      }
+    } else {
+      const c = sim ? sim.counters() : null;
+      $('status').textContent = c ? `${c.goals} goals in this episode (${c.episodeTime.toFixed(1)} s of 60) · ${c.goalsTotal} in all · ` +
+        `${c.drops} drops · ${fps} FPS · ${(stepMs * 1000).toFixed(0)} µs a step` : 'No physics.';
+    }
     fpsT = 0; fpsN = 0;
   }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__wuji = { get sim() { return sim; }, renderer: r };
+window.__wuji = { get sim() { return sim; }, get gpuSim() { return gpu.sim; }, gpu, renderer: r, usePhysics, setHands,
+  get physics() { return physicsChoice; } };
 </script>
 </body></html>
