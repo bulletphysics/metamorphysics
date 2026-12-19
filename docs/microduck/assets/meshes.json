@@ -1,0 +1,1281 @@
+{
+ "source": "microduck_rl src/mjlab_microduck/robot/microduck/robot_walk.xml (visual geoms: group 2 meshes), finishes of scripts/render_walk_comparison.py",
+ "license": "CC BY-NC-SA 4.0, Pollen Robotics (see LICENSE-MODELS.md); decimated and converted",
+ "links": [
+  "trunk_base",
+  "yaw2roll",
+  "hip_l",
+  "upper_leg_left",
+  "leg_left",
+  "ankle_left",
+  "cable_guide",
+  "neck_pitch",
+  "yaw_bearing_surface",
+  "bottom_head_shell",
+  "jaw",
+  "yaw2roll_2",
+  "hip_l_2",
+  "upper_leg_right",
+  "leg_right",
+  "ankle_right"
+ ],
+ "vertexFloats": 9,
+ "vertexLayout": "x y z 1 nx ny nz u v (the link's frame, metres)",
+ "numVertices": 106717,
+ "numIndices": 252018,
+ "indexByteOffset": 3841812,
+ "indicesPerMesh": "from 0 (add vertexOffset)",
+ "bytes": 4849884,
+ "sha256": "ad730463f5fd8c6bd54aeda3a13fe5281c10358ddbb897d9e07236e57c006861",
+ "upAxis": 2,
+ "decimation": {
+  "keep": 0.13,
+  "min_triangles": 300,
+  "cluster_grid_m": 0.0003,
+  "crease_deg": 40.0,
+  "reoriented_triangles": 13,
+  "triangles_in": 647670,
+  "triangles_out": 84006
+ },
+ "homeExtent": {
+  "min": [
+   -0.0468,
+   -0.0708,
+   0.0024
+  ],
+  "max": [
+   0.0763,
+   0.0711,
+   0.2747
+  ],
+  "note": "world bounds at the home pose with the trunk origin at (0, 0, 0.12)"
+ },
+ "ground": {
+  "z": 0.0,
+  "checker_m": 0.1,
+  "colors": [
+   "#ADC7EF",
+   "#DEF6FF"
+  ],
+  "note": "the repo's renders: a polished marble floor with 10 cm checks (PyBullet blue, ice blue)"
+ },
+ "meshes": [
+  {
+   "name": "trunk_base/xl330_pg",
+   "link": 0,
+   "body": "trunk_base",
+   "parts": [
+    "xl330_pg",
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 0,
+   "vertexCount": 1278,
+   "indexOffset": 0,
+   "indexCount": 3216,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "trunk_base/np_f550_f570_3200mah",
+   "link": 0,
+   "body": "trunk_base",
+   "parts": [
+    "np_f550_f570_3200mah",
+    "shaft_sleeve"
+   ],
+   "material": "coat",
+   "color": [
+    0.34902,
+    0.376471,
+    0.4
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 1278,
+   "vertexCount": 2522,
+   "indexOffset": 3216,
+   "indexCount": 6606,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "trunk_base/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 0,
+   "body": "trunk_base",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed",
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 3800,
+   "vertexCount": 1070,
+   "indexOffset": 9822,
+   "indexCount": 2244,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "trunk_base/right_shell",
+   "link": 0,
+   "body": "trunk_base",
+   "parts": [
+    "right_shell",
+    "left_shell"
+   ],
+   "material": "coat",
+   "color": [
+    0.85098,
+    0.85098,
+    0.839216
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 4870,
+   "vertexCount": 6581,
+   "indexOffset": 12066,
+   "indexCount": 17232,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "trunk_base/th_6p_l5_8_w5_8_p2_00_ls4_5_tl",
+   "link": 0,
+   "body": "trunk_base",
+   "parts": [
+    "th_6p_l5_8_w5_8_p2_00_ls4_5_tl"
+   ],
+   "material": "coat",
+   "color": [
+    1.0,
+    0.756863,
+    0.054902
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 11451,
+   "vertexCount": 456,
+   "indexOffset": 29298,
+   "indexCount": 1182,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "trunk_base/trunk_base",
+   "link": 0,
+   "body": "trunk_base",
+   "parts": [
+    "trunk_base",
+    "power_support"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 11907,
+   "vertexCount": 6161,
+   "indexOffset": 30480,
+   "indexCount": 11526,
+   "mjcfColor": [
+    0.34902,
+    0.376471,
+    0.4
+   ]
+  },
+  {
+   "name": "yaw2roll/xl330_pg",
+   "link": 1,
+   "body": "yaw2roll",
+   "parts": [
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 18068,
+   "vertexCount": 639,
+   "indexOffset": 42006,
+   "indexCount": 1608,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "yaw2roll/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 1,
+   "body": "yaw2roll",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 18707,
+   "vertexCount": 535,
+   "indexOffset": 43614,
+   "indexCount": 1122,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "yaw2roll/yaw2roll",
+   "link": 1,
+   "body": "yaw2roll",
+   "parts": [
+    "yaw2roll"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 19242,
+   "vertexCount": 3194,
+   "indexOffset": 44736,
+   "indexCount": 8292,
+   "mjcfColor": [
+    0.34902,
+    0.376471,
+    0.4
+   ]
+  },
+  {
+   "name": "hip_l/hip_l",
+   "link": 2,
+   "body": "hip_l",
+   "parts": [
+    "hip_l"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 22436,
+   "vertexCount": 3709,
+   "indexOffset": 53028,
+   "indexCount": 8178,
+   "mjcfColor": [
+    0.8,
+    0.776471,
+    0.713725
+   ]
+  },
+  {
+   "name": "upper_leg_left/xl330_mg",
+   "link": 3,
+   "body": "upper_leg_left",
+   "parts": [
+    "xl330_mg",
+    "xl330_mg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 26145,
+   "vertexCount": 1314,
+   "indexOffset": 61206,
+   "indexCount": 3216,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "upper_leg_left/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 3,
+   "body": "upper_leg_left",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed",
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 27459,
+   "vertexCount": 1070,
+   "indexOffset": 64422,
+   "indexCount": 2244,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "upper_leg_left/upper_leg_rigidity_plate_left",
+   "link": 3,
+   "body": "upper_leg_left",
+   "parts": [
+    "upper_leg_rigidity_plate_left",
+    "upper_leg_left"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 28529,
+   "vertexCount": 4223,
+   "indexOffset": 66666,
+   "indexCount": 10389,
+   "mjcfColor": [
+    0.8,
+    0.776471,
+    0.713725
+   ]
+  },
+  {
+   "name": "leg_left/xl330_pg",
+   "link": 4,
+   "body": "leg_left",
+   "parts": [
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 32752,
+   "vertexCount": 639,
+   "indexOffset": 77055,
+   "indexCount": 1608,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "leg_left/leg_left",
+   "link": 4,
+   "body": "leg_left",
+   "parts": [
+    "leg_left"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 33391,
+   "vertexCount": 4107,
+   "indexOffset": 78663,
+   "indexCount": 8178,
+   "mjcfColor": [
+    0.8,
+    0.776471,
+    0.713725
+   ]
+  },
+  {
+   "name": "ankle_left/bearing_f6700",
+   "link": 5,
+   "body": "ankle_left",
+   "parts": [
+    "bearing_f6700"
+   ],
+   "material": "coat",
+   "color": [
+    0.917647,
+    0.917647,
+    0.917647
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 37498,
+   "vertexCount": 359,
+   "indexOffset": 86841,
+   "indexCount": 900,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "ankle_left/ankle_left",
+   "link": 5,
+   "body": "ankle_left",
+   "parts": [
+    "ankle_left",
+    "foot_left"
+   ],
+   "material": "coat",
+   "color": [
+    0.972549,
+    0.529412,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 37857,
+   "vertexCount": 4359,
+   "indexOffset": 87741,
+   "indexCount": 10872,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "ankle_left/sole_left__insert_molding",
+   "link": 5,
+   "body": "ankle_left",
+   "parts": [
+    "sole_left__insert_molding"
+   ],
+   "material": "coat",
+   "color": [
+    0.980392,
+    0.713725,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 42216,
+   "vertexCount": 2462,
+   "indexOffset": 98613,
+   "indexCount": 8178,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "cable_guide/cable_guide",
+   "link": 6,
+   "body": "cable_guide",
+   "parts": [
+    "cable_guide"
+   ],
+   "material": "coat",
+   "color": [
+    0.262745,
+    0.282353,
+    0.301961
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 44678,
+   "vertexCount": 806,
+   "indexOffset": 106791,
+   "indexCount": 2730,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "cable_guide/xl330_mg",
+   "link": 6,
+   "body": "cable_guide",
+   "parts": [
+    "xl330_mg",
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 45484,
+   "vertexCount": 1296,
+   "indexOffset": 109521,
+   "indexCount": 3216,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "cable_guide/neck",
+   "link": 6,
+   "body": "cable_guide",
+   "parts": [
+    "neck"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 46780,
+   "vertexCount": 667,
+   "indexOffset": 112737,
+   "indexCount": 1698,
+   "mjcfColor": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  {
+   "name": "neck_pitch/shaft_sleeve",
+   "link": 7,
+   "body": "neck_pitch",
+   "parts": [
+    "shaft_sleeve"
+   ],
+   "material": "coat",
+   "color": [
+    0.34902,
+    0.376471,
+    0.4
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 47447,
+   "vertexCount": 601,
+   "indexOffset": 114435,
+   "indexCount": 1572,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "neck_pitch/neck_pitch",
+   "link": 7,
+   "body": "neck_pitch",
+   "parts": [
+    "neck_pitch"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 48048,
+   "vertexCount": 4561,
+   "indexOffset": 116007,
+   "indexCount": 8178,
+   "mjcfColor": [
+    0.701961,
+    0.682353,
+    0.623529
+   ]
+  },
+  {
+   "name": "yaw_bearing_surface/xl330_pg",
+   "link": 8,
+   "body": "yaw_bearing_surface",
+   "parts": [
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 52609,
+   "vertexCount": 639,
+   "indexOffset": 124185,
+   "indexCount": 1608,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "yaw_bearing_surface/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 8,
+   "body": "yaw_bearing_surface",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 53248,
+   "vertexCount": 535,
+   "indexOffset": 125793,
+   "indexCount": 1122,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "yaw_bearing_surface/yaw_roll_motion",
+   "link": 8,
+   "body": "yaw_bearing_surface",
+   "parts": [
+    "yaw_roll_motion",
+    "yaw_bearing_surface"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 53783,
+   "vertexCount": 2591,
+   "indexOffset": 126915,
+   "indexCount": 4833,
+   "mjcfColor": [
+    0.768627,
+    0.886275,
+    0.952941
+   ]
+  },
+  {
+   "name": "bottom_head_shell/prt0001",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "prt0001"
+   ],
+   "material": "coat",
+   "color": [
+    0.262745,
+    0.282353,
+    0.301961
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 56374,
+   "vertexCount": 4911,
+   "indexOffset": 131748,
+   "indexCount": 8178,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/xl330_pg",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "xl330_pg",
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 61285,
+   "vertexCount": 1278,
+   "indexOffset": 139926,
+   "indexCount": 3216,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/face_part",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "face_part"
+   ],
+   "material": "coat",
+   "color": [
+    0.8,
+    0.776471,
+    0.713725
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 62563,
+   "vertexCount": 4189,
+   "indexOffset": 143142,
+   "indexCount": 8175,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/flash_lens",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "flash_lens"
+   ],
+   "material": "coat",
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 66752,
+   "vertexCount": 292,
+   "indexOffset": 151317,
+   "indexCount": 1008,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed",
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 67044,
+   "vertexCount": 1070,
+   "indexOffset": 152325,
+   "indexCount": 2244,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/top_head_shell",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "top_head_shell"
+   ],
+   "material": "coat",
+   "color": [
+    0.901961,
+    0.901961,
+    0.901961
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 68114,
+   "vertexCount": 3367,
+   "indexOffset": 154569,
+   "indexCount": 9096,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/bearing_f6700",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "bearing_f6700"
+   ],
+   "material": "coat",
+   "color": [
+    0.917647,
+    0.917647,
+    0.917647
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 71481,
+   "vertexCount": 359,
+   "indexOffset": 163665,
+   "indexCount": 900,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "bottom_head_shell/bottom_head_shell",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "bottom_head_shell"
+   ],
+   "material": "coat",
+   "color": [
+    0.972549,
+    0.529412,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 71840,
+   "vertexCount": 2632,
+   "indexOffset": 164565,
+   "indexCount": 5370,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "bottom_head_shell/soft_mouth_top",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "soft_mouth_top"
+   ],
+   "material": "coat",
+   "color": [
+    0.980392,
+    0.713725,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 74472,
+   "vertexCount": 1038,
+   "indexOffset": 169935,
+   "indexCount": 3903,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "bottom_head_shell/eye",
+   "link": 9,
+   "body": "bottom_head_shell",
+   "parts": [
+    "eye"
+   ],
+   "material": "coat",
+   "color": [
+    1.0,
+    0.756863,
+    0.054902
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 75510,
+   "vertexCount": 1629,
+   "indexOffset": 173838,
+   "indexCount": 5124,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "jaw/jaw",
+   "link": 10,
+   "body": "jaw",
+   "parts": [
+    "jaw"
+   ],
+   "material": "coat",
+   "color": [
+    0.972549,
+    0.529412,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 77139,
+   "vertexCount": 2263,
+   "indexOffset": 178962,
+   "indexCount": 5877,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "jaw/jaw_soft",
+   "link": 10,
+   "body": "jaw",
+   "parts": [
+    "jaw_soft"
+   ],
+   "material": "coat",
+   "color": [
+    0.980392,
+    0.713725,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 79402,
+   "vertexCount": 635,
+   "indexOffset": 184839,
+   "indexCount": 2628,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "yaw2roll_2/xl330_pg",
+   "link": 11,
+   "body": "yaw2roll_2",
+   "parts": [
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 80037,
+   "vertexCount": 639,
+   "indexOffset": 187467,
+   "indexCount": 1608,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "yaw2roll_2/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 11,
+   "body": "yaw2roll_2",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 80676,
+   "vertexCount": 535,
+   "indexOffset": 189075,
+   "indexCount": 1122,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "yaw2roll_2/yaw2roll",
+   "link": 11,
+   "body": "yaw2roll_2",
+   "parts": [
+    "yaw2roll"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 81211,
+   "vertexCount": 3194,
+   "indexOffset": 190197,
+   "indexCount": 8292,
+   "mjcfColor": [
+    0.34902,
+    0.376471,
+    0.4
+   ]
+  },
+  {
+   "name": "hip_l_2/hip_l",
+   "link": 12,
+   "body": "hip_l_2",
+   "parts": [
+    "hip_l"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 84405,
+   "vertexCount": 3709,
+   "indexOffset": 198489,
+   "indexCount": 8178,
+   "mjcfColor": [
+    0.8,
+    0.776471,
+    0.713725
+   ]
+  },
+  {
+   "name": "upper_leg_right/xl330_mg",
+   "link": 13,
+   "body": "upper_leg_right",
+   "parts": [
+    "xl330_mg",
+    "xl330_mg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 88114,
+   "vertexCount": 1314,
+   "indexOffset": 206667,
+   "indexCount": 3216,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "upper_leg_right/22x16x4_bearing__configuration__22x16x4_sealed",
+   "link": 13,
+   "body": "upper_leg_right",
+   "parts": [
+    "22x16x4_bearing__configuration__22x16x4_sealed",
+    "22x16x4_bearing__configuration__22x16x4_sealed"
+   ],
+   "material": "coat",
+   "color": [
+    0.811765,
+    0.858824,
+    0.898039
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 89428,
+   "vertexCount": 1070,
+   "indexOffset": 209883,
+   "indexCount": 2244,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "upper_leg_right/upper_leg_rigidity_plate_right",
+   "link": 13,
+   "body": "upper_leg_right",
+   "parts": [
+    "upper_leg_rigidity_plate_right",
+    "upper_leg_right"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 90498,
+   "vertexCount": 4183,
+   "indexOffset": 212127,
+   "indexCount": 10026,
+   "mjcfColor": [
+    0.8,
+    0.776471,
+    0.713725
+   ]
+  },
+  {
+   "name": "leg_right/xl330_pg",
+   "link": 14,
+   "body": "leg_right",
+   "parts": [
+    "xl330_pg"
+   ],
+   "material": "coat",
+   "color": [
+    0.286275,
+    0.286275,
+    0.286275
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 94681,
+   "vertexCount": 639,
+   "indexOffset": 222153,
+   "indexCount": 1608,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "leg_right/leg_right",
+   "link": 14,
+   "body": "leg_right",
+   "parts": [
+    "leg_right"
+   ],
+   "material": "metal",
+   "color": [
+    0.8,
+    0.82,
+    0.84
+   ],
+   "fuzz": 0.03,
+   "vertexOffset": 95320,
+   "vertexCount": 4052,
+   "indexOffset": 223761,
+   "indexCount": 8175,
+   "mjcfColor": [
+    0.8,
+    0.776471,
+    0.713725
+   ]
+  },
+  {
+   "name": "ankle_right/bearing_f6700",
+   "link": 15,
+   "body": "ankle_right",
+   "parts": [
+    "bearing_f6700"
+   ],
+   "material": "coat",
+   "color": [
+    0.917647,
+    0.917647,
+    0.917647
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 99372,
+   "vertexCount": 359,
+   "indexOffset": 231936,
+   "indexCount": 900,
+   "coat": [
+    0.19,
+    0.023,
+    0.92
+   ]
+  },
+  {
+   "name": "ankle_right/ankle_right",
+   "link": 15,
+   "body": "ankle_right",
+   "parts": [
+    "ankle_right",
+    "foot_right"
+   ],
+   "material": "coat",
+   "color": [
+    0.972549,
+    0.529412,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 99731,
+   "vertexCount": 4492,
+   "indexOffset": 232836,
+   "indexCount": 11004,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  },
+  {
+   "name": "ankle_right/sole_right__insert_molding",
+   "link": 15,
+   "body": "ankle_right",
+   "parts": [
+    "sole_right__insert_molding"
+   ],
+   "material": "coat",
+   "color": [
+    0.980392,
+    0.713725,
+    0.003922
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 104223,
+   "vertexCount": 2494,
+   "indexOffset": 243840,
+   "indexCount": 8178,
+   "coat": [
+    0.062,
+    0.027,
+    0.68
+   ]
+  }
+ ]
+}

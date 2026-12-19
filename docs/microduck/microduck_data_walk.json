@@ -1,0 +1,668 @@
+{
+ "format": "microduck_data",
+ "version": 1,
+ "bytes": 801360,
+ "sha256": "2089ab0940b9337d7ab3f6b26f761c026e644f2321ab0a829ada1947383ba59b",
+ "model_hash": "69678e0b65224d6b",
+ "source": {
+  "repo": "/home/erwincoumans/dev/microduck_rl",
+  "checkpoint": "/home/erwincoumans/dev/microduck_rl/logs/rsl_rl/velocity_tds/2026-12-13_13-46-52_stride/model_4999.pt",
+  "checkpoint_sha256": "afa3efe803243add1e42df6aed67f36a13c327e7214821e0f4cb75e0bdcfa03a",
+  "checkpoint_iter": 4999,
+  "run_args": {
+   "task": "Mjlab-Velocity-Flat-MicroDuck",
+   "num_envs": 4096,
+   "iterations": 5000,
+   "seed": 42,
+   "name": "stride",
+   "logger": "tensorboard",
+   "save": 500,
+   "log_root": "logs/rsl_rl/velocity_tds",
+   "device": 0,
+   "pgs": 10,
+   "fast_math": true,
+   "collision": 2,
+   "switch": "",
+   "bf16": true,
+   "velocity_weight": 6.0,
+   "velocity_std": 0.2,
+   "velocity_tau": 0.2,
+   "graph": true,
+   "print_every": 100,
+   "no_export": false,
+   "num_learning_epochs": 5,
+   "num_mini_batches": 4,
+   "learning_rate": 0.001,
+   "entropy_coef": 0.01,
+   "clip_param": 0.2,
+   "value_loss_coef": 1.0,
+   "gamma": 0.99,
+   "lam": 0.95,
+   "desired_kl": 0.01,
+   "max_grad_norm": 1.0,
+   "use_clipped_value_loss": true
+  },
+  "actor_checkpoint": "/home/erwincoumans/dev/microduck_rl/logs/rsl_rl/velocity_tds/2026-12-13_13-42-20_walk/model_4999.pt",
+  "actor_checkpoint_sha256": "077488af7d10bb2cbede8136e90c5e8c78ac97626f646cc7ba969f4d4df718dd",
+  "task_cu_sha256": "c4a37207c14b4efdf56d4a2d99068204c3c05c5abb03928557993ba70548a15f",
+  "tds_bake_world": "/home/erwincoumans/.cache/tds_bake/microduck_walk_dr-746464b474fa8856",
+  "kernels_cpu_sha256": "fa4fccce813c2a457bd64876fc5ff0f75525357ccba1ac8092769126eb9946d4",
+  "kernels_cuda_sha256": "1af13c1442e2e6253fe5d147397e34a7d3fea0aad8b1acae0e94226e89d718cf"
+ },
+ "header_bytes": 272,
+ "sections": {
+  "state0": {
+   "offset": 272,
+   "bytes": 172
+  },
+  "control0": {
+   "offset": 448,
+   "bytes": 240
+  },
+  "params0": {
+   "offset": 688,
+   "bytes": 88
+  },
+  "stage_play": {
+   "offset": 784,
+   "bytes": 108
+  },
+  "stage_train": {
+   "offset": 896,
+   "bytes": 108
+  },
+  "obs_mean": {
+   "offset": 1008,
+   "bytes": 260
+  },
+  "obs_std": {
+   "offset": 1280,
+   "bytes": 260
+  },
+  "W0": {
+   "offset": 1552,
+   "bytes": 133120
+  },
+  "b0": {
+   "offset": 134672,
+   "bytes": 2048
+  },
+  "W1": {
+   "offset": 136720,
+   "bytes": 524288
+  },
+  "b1": {
+   "offset": 661008,
+   "bytes": 1024
+  },
+  "W2": {
+   "offset": 662032,
+   "bytes": 131072
+  },
+  "b2": {
+   "offset": 793104,
+   "bytes": 512
+  },
+  "W3": {
+   "offset": 793616,
+   "bytes": 7680
+  },
+  "b3": {
+   "offset": 801296,
+   "bytes": 60
+  }
+ },
+ "dims": {
+  "contact_distance": 8,
+  "control": 60,
+  "factor": 156,
+  "jacobian": 504,
+  "lambda": 24,
+  "lambda_init": 24,
+  "links": 112,
+  "mlcp": 600,
+  "next_state": 43,
+  "params": 22,
+  "state": 43,
+  "velocity": 21
+ },
+ "policy": {
+  "sizes": [
+   65,
+   512,
+   256,
+   128,
+   15
+  ],
+  "activation": "elu",
+  "normalizer_eps": 0.01,
+  "actions": 15,
+  "obs": 65,
+  "critic_obs": 80,
+  "obs_row": 148,
+  "act_row": 32,
+  "deterministic": "the Gaussian's mean (mlp output), no clipping; action j is the offset of joint j's position target from its home position q0 (scale 1)"
+ },
+ "configs": {
+  "play": {
+   "constants_changed": {
+    "alpha_range": [
+     0.0,
+     0.0
+    ],
+    "MAX_LENGTH": 180000,
+    "spawn": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.12,
+      0.13
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ],
+    "vin_range": [
+     7.4,
+     7.4
+    ],
+    "sag_range": [
+     0.1,
+     0.1
+    ],
+    "joint_friction": [
+     1.0,
+     1.0
+    ],
+    "rotor_dr": [
+     1.0,
+     1.0
+    ],
+    "foot_mu": [
+     1.0,
+     1.0
+    ],
+    "push_range": [
+     0.0,
+     0.0
+    ],
+    "bias_range": [
+     0.0,
+     0.0
+    ],
+    "imu_angle": 0.0,
+    "noise": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "stage": [
+    6.0,
+    2.0,
+    2.0,
+    1.0,
+    -0.05,
+    -0.02,
+    -1.0,
+    -1.0,
+    3.0,
+    -2.0,
+    -0.25,
+    -0.1,
+    -1.0,
+    2.0,
+    1.0,
+    3.0,
+    0.25,
+    -1.1,
+    1.1,
+    -1.1,
+    1.1,
+    -2.96,
+    2.96,
+    -0.31,
+    0.31,
+    0.0,
+    0.0
+   ],
+   "episode_s": 3600.0
+  },
+  "train": {
+   "constants_changed": {
+    "alpha_range": [
+     -0.02564664719377529,
+     0.024395082084716024
+    ],
+    "MAX_LENGTH": 1000,
+    "spawn": [
+     [
+      -0.5,
+      0.5
+     ],
+     [
+      -0.5,
+      0.5
+     ],
+     [
+      0.12,
+      0.13
+     ],
+     [
+      -3.14,
+      3.14
+     ]
+    ],
+    "vin_range": [
+     6.5,
+     8.2
+    ],
+    "sag_range": [
+     0.0,
+     0.2
+    ],
+    "joint_friction": [
+     0.9,
+     1.1
+    ],
+    "rotor_dr": [
+     0.9,
+     1.1
+    ],
+    "foot_mu": [
+     0.7,
+     1.3
+    ],
+    "push_range": [
+     -0.3,
+     0.3
+    ],
+    "bias_range": [
+     -0.015,
+     0.015
+    ],
+    "imu_angle": 0.10471975511965978,
+    "noise": [
+     0.03,
+     0.01,
+     0.001,
+     0.25
+    ]
+   },
+   "stage": [
+    6.0,
+    2.0,
+    2.0,
+    1.0,
+    -0.05,
+    -0.02,
+    -1.0,
+    -1.0,
+    3.0,
+    -2.0,
+    -0.25,
+    -0.1,
+    -1.0,
+    2.0,
+    1.0,
+    3.0,
+    0.25,
+    -1.1,
+    1.1,
+    -1.1,
+    1.1,
+    -2.96,
+    2.96,
+    -0.31,
+    0.31,
+    0.015,
+    0.01
+   ],
+   "episode_s": 20.0
+  }
+ },
+ "stage_names": [
+  "track_linear_velocity",
+  "track_angular_velocity",
+  "upright",
+  "pose",
+  "body_ang_vel",
+  "angular_momentum",
+  "dof_pos_limits",
+  "action_rate_l2",
+  "air_time",
+  "foot_clearance",
+  "foot_swing_height",
+  "foot_slip",
+  "self_collisions",
+  "head_pose_tracking",
+  "mouth_tracking",
+  "head_pose_bias",
+  "rel_standing_envs",
+  "head_neck_pitch_lo",
+  "head_neck_pitch_hi",
+  "head_head_pitch_lo",
+  "head_head_pitch_hi",
+  "head_head_yaw_lo",
+  "head_head_yaw_hi",
+  "head_head_roll_lo",
+  "head_head_roll_hi",
+  "com_range",
+  "head_com_range"
+ ],
+ "obs_layout": {
+  "ang_vel": [
+   0,
+   3
+  ],
+  "gravity": [
+   3,
+   6
+  ],
+  "joint_pos": [
+   6,
+   21
+  ],
+  "joint_vel": [
+   21,
+   36
+  ],
+  "last_action": [
+   36,
+   51
+  ],
+  "twist": [
+   51,
+   54
+  ],
+  "head_pose": [
+   54,
+   58
+  ],
+  "body_pose": [
+   58,
+   64
+  ],
+  "mouth": [
+   64,
+   65
+  ]
+ },
+ "joints": [
+  "left_hip_yaw",
+  "left_hip_roll",
+  "left_hip_pitch",
+  "left_knee",
+  "left_ankle",
+  "neck_pitch",
+  "head_pitch",
+  "head_yaw",
+  "head_roll",
+  "mouth",
+  "right_hip_yaw",
+  "right_hip_roll",
+  "right_hip_pitch",
+  "right_knee",
+  "right_ankle"
+ ],
+ "q0": [
+  0.0,
+  -0.0873,
+  -0.4579,
+  -0.0049,
+  0.453,
+  0.3491,
+  0.3491,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0873,
+  0.4579,
+  0.0049,
+  -0.453
+ ],
+ "commands": {
+  "twist": {
+   "names": [
+    "lin_vel_x",
+    "lin_vel_y",
+    "ang_vel_z"
+   ],
+   "units": [
+    "m/s",
+    "m/s",
+    "rad/s"
+   ],
+   "trained_ranges": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -0.3,
+     0.3
+    ],
+    [
+     -1.0,
+     1.0
+    ]
+   ],
+   "resample_s": [
+    3.0,
+    8.0
+   ],
+   "rel_forward_envs": 0.2,
+   "forward_min_vx": 0.3,
+   "rel_turn_in_place_envs": 0.15,
+   "turn_min_frac": 0.4,
+   "rel_standing_envs": 0.25
+  },
+  "head_pose": {
+   "names": [
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll"
+   ],
+   "trained_ranges": [
+    [
+     -1.1,
+     1.1
+    ],
+    [
+     -1.1,
+     1.1
+    ],
+    [
+     -2.96,
+     2.96
+    ],
+    [
+     -0.31,
+     0.31
+    ]
+   ],
+   "play_default": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "body_pose": {
+   "names": [
+    "x",
+    "y",
+    "z",
+    "roll",
+    "pitch",
+    "yaw"
+   ],
+   "trained_ranges": [
+    [
+     -0.005,
+     0.005
+    ],
+    [
+     -0.005,
+     0.005
+    ],
+    [
+     -0.005,
+     0.005
+    ],
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     -0.05,
+     0.05
+    ]
+   ],
+   "play_default": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "mouth": {
+   "trained_range": [
+    -0.0872664626,
+    0.5235987756
+   ],
+   "closed": -0.0872664626,
+   "open": 0.5235987756,
+   "play_default": -0.0872664626
+  }
+ },
+ "step_dt": 0.02,
+ "physics_dt": 0.005,
+ "decimation": 4,
+ "render": {
+  "bodies": [
+   {
+    "index": 0,
+    "name": "trunk_base",
+    "parent": -1,
+    "joint": "floating base"
+   },
+   {
+    "index": 1,
+    "name": "yaw2roll",
+    "parent": 0,
+    "joint": "left_hip_yaw"
+   },
+   {
+    "index": 2,
+    "name": "hip_l",
+    "parent": 1,
+    "joint": "left_hip_roll"
+   },
+   {
+    "index": 3,
+    "name": "upper_leg_left",
+    "parent": 2,
+    "joint": "left_hip_pitch"
+   },
+   {
+    "index": 4,
+    "name": "leg_left",
+    "parent": 3,
+    "joint": "left_knee"
+   },
+   {
+    "index": 5,
+    "name": "ankle_left",
+    "parent": 4,
+    "joint": "left_ankle"
+   },
+   {
+    "index": 6,
+    "name": "cable_guide",
+    "parent": 0,
+    "joint": "neck_pitch"
+   },
+   {
+    "index": 7,
+    "name": "neck_pitch",
+    "parent": 6,
+    "joint": "head_pitch"
+   },
+   {
+    "index": 8,
+    "name": "yaw_bearing_surface",
+    "parent": 7,
+    "joint": "head_yaw"
+   },
+   {
+    "index": 9,
+    "name": "bottom_head_shell",
+    "parent": 8,
+    "joint": "head_roll"
+   },
+   {
+    "index": 10,
+    "name": "jaw",
+    "parent": 9,
+    "joint": "mouth"
+   },
+   {
+    "index": 11,
+    "name": "yaw2roll_2",
+    "parent": 0,
+    "joint": "right_hip_yaw"
+   },
+   {
+    "index": 12,
+    "name": "hip_l_2",
+    "parent": 11,
+    "joint": "right_hip_roll"
+   },
+   {
+    "index": 13,
+    "name": "upper_leg_right",
+    "parent": 12,
+    "joint": "right_hip_pitch"
+   },
+   {
+    "index": 14,
+    "name": "leg_right",
+    "parent": 13,
+    "joint": "right_knee"
+   },
+   {
+    "index": 15,
+    "name": "ankle_right",
+    "parent": 14,
+    "joint": "right_ankle"
+   }
+  ],
+  "pose_floats": 7,
+  "pose_layout": "position x y z, quaternion x y z w (world frame, z up, metres); the body's frame is the MJCF body frame (robot_walk.xml)",
+  "ground": {
+   "plane_z": 0.0,
+   "friction": 1.0
+  },
+  "feet": [
+   "ankle_left",
+   "ankle_right"
+  ]
+ }
+}

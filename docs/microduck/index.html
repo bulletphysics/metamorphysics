@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metamorphysics: MMP Microduck</title>
+<link rel="stylesheet" href="../css/hud.css">
+<style>
+html, body { margin: 0; height: 100%; background: #b3c7e0; font: 14px system-ui, sans-serif; overflow: hidden; }
+#viewport { position: absolute; inset: 0; touch-action: none; }
+#status { color: #aab2c0; margin-top: 6px; }
+#status b { color: #e6e9ef; font-weight: 500; }
+#hud .credit { margin-top: 8px; font-size: 12px; color: #7d8696; }
+#hud .credit a { color: #8fb4ff; }
+#push-arrow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; display: none; }
+#coach {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4;
+  max-width: calc(100vw - 32px); padding: 7px 14px; border-radius: 18px; pointer-events: none; text-align: center;
+  color: #e6e9ef; font: 13px/1.35 system-ui, sans-serif; background: rgba(15, 18, 25, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.10); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.6s ease; opacity: 0;
+}
+#coach.on { opacity: 1; }
+#hud:not(.hidden) ~ #coach { display: none; }
+/* (above the steering joystick on touch screens) */
+@media (pointer: coarse) { #coach { bottom: calc(166px + env(safe-area-inset-bottom)); } }
+</style></head>
+<body>
+<div id="viewport"></div>
+<svg id="push-arrow" aria-hidden="true"><line id="push-line" stroke-width="5" stroke-linecap="round"/><polygon id="push-head"/>
+  <circle id="push-dot" r="6"/></svg>
+<div id="hud" role="dialog" aria-label="Settings">
+  <div class="hud-grabber" aria-hidden="true"></div>
+  <div class="hud-header">
+    <div class="hud-titles"><div class="hud-title">Metamorphysics</div>
+      <div class="hud-lineage">Bullet 4 + Tiny Differentiable Simulator</div>
+        <div class="hud-paper"><a href="https://arxiv.org/abs/2612.29337" target="_blank" rel="noopener">Paper: arXiv:2612.29337 ↗</a></div></div>
+    <button class="hud-close" type="button" aria-label="Close settings" title="Close (H or Esc)">&times;</button>
+  </div>
+  <div class="hud-demo">MMP Microduck: walking, steered by you</div>
+  <div class="choice"><span class="lbl">Physics</span><span class="seg"><button id="p-wasm" title="microduck_rl's CUDA task and tds_bake's kernels, on the CPU in WebAssembly">CPU</button><button id="p-gpu" title="Coming soon: the Microduck's physics on WebGPU">WebGPU</button></span></div>
+  <div class="choice"><span class="lbl">Policy</span><span class="seg"><button id="pol-stride" title="The stride policy (P)">Stride</button><button id="pol-turn" title="The turning policy (P)">Turn</button></span></div>
+  <div class="hint" id="policy-hint"></div>
+  <div class="choice"><span class="lbl">Rendering</span><span class="seg"><button id="b-gl" title="pytinyopengl3's renderer on WebGL2">WebGL2</button><button id="b-pt" title="tiny path tracer on WebGPU">WebGPU (path tracer)</button></span></div>
+  <div id="status"></div>
+  <div class="buttons"><button id="btn-run">Pause</button><button id="btn-reset" title="The duck back at the start (R)">Reset</button><button id="btn-auto" title="The duck strolls on its own until you steer (G)">Autopilot</button></div>
+  <div class="credit">Microduck model: Pollen Robotics, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (<a href="assets/LICENSE-MODELS.md" target="_blank" rel="noopener">converted and decimated</a>)</div>
+  <div class="more"><a href="https://erwincoumans.github.io/tinypathtracer/" target="_blank" rel="noopener">tiny path tracer demos ↗</a></div>
+  <div class="hint help-keys">W/S or ↑/↓ walk · A/D or ←/→ turn · Q/E sideways · right-drag the duck to push it (elsewhere: pan) · left-drag orbit · wheel zoom · double-click or C: camera · Space: run/pause · R: reset · P: policy · G: autopilot · H: this panel · B/N: scenes</div>
+  <div class="hint help-touch">The joystick steers: up and down walk, left and right turn · drag the duck to push it, or the view to look around · two fingers zoom and pan · double-tap resets the view · swipe this panel down to close it</div>
+</div>
+<div id="hud-pill">
+  <button id="hud-toggle" type="button" title="Settings (H)" aria-label="Open settings">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <div class="pill-title">Metamorphysics <span>· MMP Microduck</span></div>
+</div>
+<div id="coach"></div>
+<script type="module">
+// MMP Microduck: Pollen Robotics' Microduck walking under its trained policy (microduck_rl's fast CUDA task: PPO on
+// Metamorphysics), steered by you. Physics: the CPU core (microduck_core.wasm: task.cu's device code and tds_bake's
+// generated kernels, verbatim, compiled to WebAssembly; microduck_sim.js), one policy step every 20 ms of wall time.
+// Rendering: TinyRenderer, pytinyopengl3's rasterizer on WebGL2 or tinypathtracer on WebGPU.
+// ?render=webgl2|pathtracer, ?policy=stride|turn, ?seed=N, ?paused, ?manual (no autopilot), ?pad=1 (the joystick)
+import { TinyRenderer } from '../tinyrenderer/tiny_renderer.js';
+import { cross, norm } from '../tinyrenderer/tiny_camera.js';
+import { setupHud, loadingScreen } from '../js/hud.js';
+import { setupSteering } from '../js/steer.js';
+import { MicroduckSim } from './microduck_sim.js';
+import { loadMicroduckScene, followFloor } from './microduck_scene.js';
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const view = $('viewport');
+const touch = matchMedia('(pointer: coarse)').matches || params.get('pad') === '1';
+setupHud({ viewport: view });
+const loading = loadingScreen('MMP Microduck: walking, steered by you');
+loading.set('Starting the renderer...', 0.05);
+const backend = params.get('render') || params.get('backend') || (navigator.gpu ? 'pathtracer' : 'webgl2');
+let r;
+try {
+  r = await TinyRenderer.create(view, { backend, upAxis: 2, onProgress: loading.fromPathTracer(0.05, 0.4) });
+} catch (e) {
+  r = await TinyRenderer.create(view, { backend: 'webgl2', upAxis: 2 });
+}
+loading.set('Loading the duck\'s meshes and polishing the floor...', 0.45);
+const scene = await loadMicroduckScene(r);
+// TinyRenderer does not pass a shape's clear coat on to the path tracer: added to the scene it loads
+const withCoats = () => {
+  const pt = r.backends.pathtracer && r.backends.pathtracer.r;
+  if (!pt || pt.__withCoats) return;
+  const loadScene = pt.loadScene.bind(pt);
+  pt.loadScene = (desc) => {
+    desc.shapes.forEach((s, i) => {
+      const c = scene.coats[i];
+      if (c) Object.assign(s, { coat: c[0], coatFuzz: c[1], coatGrazing: c[2] });
+    });
+    return loadScene(desc);
+  };
+  pt.__withCoats = true;
+};
+withCoats();
+const setBackend = async (name) => { await r.set_backend(name); withCoats(); };
+// the camera: the films' view (yaw 47, pitch -11, a 64 degree lens), a little farther; its target follows the trunk
+Object.assign(r.camera, { fov: 64, yaw: 47, pitch: -12, distance: 0.55, target: [0.02, 0, 0.135] });
+r.camera.home = { target: [...r.camera.target], distance: r.camera.distance, yaw: r.camera.yaw, pitch: r.camera.pitch };
+const AIM = [0.02, 0, 0.135];   // (the target relative to the trunk's ground point)
+let aim = [...AIM], follow = null, lastTarget = null;
+const resetCamera = r.camera.reset.bind(r.camera);
+r.camera.reset = () => { resetCamera(); aim = [...AIM]; lastTarget = null; follow = null; };
+window.addEventListener('resize', () => r.resize());
+
+// The physics: the CPU core with the chosen policy's data (the other one loaded when chosen)
+loading.set('Loading the physics and the policy (WebAssembly)...', 0.75);
+const POLICIES = {
+  stride: { data: 'microduck_data.bin', meta: 'microduck_data.json', limits: { vx: 0.3, vy: 0.2, wz: 1.0 },
+    hint: 'Stride walks fast and tracks forward, backward and sideways speed well, but it ignores turning: it drifts to the right as it walks.',
+    // the autopilot's stroll: vx, vy, yaw rate, seconds
+    stroll: [[0.25, 0, 0, 7], [0, 0.18, 0, 3], [0.3, 0, 0, 6], [-0.2, 0, 0, 3], [0, -0.18, 0, 3], [0, 0, 0, 2]] },
+  turn: { data: 'microduck_data_walk.bin', meta: 'microduck_data_walk.json', limits: { vx: 0.4, vy: 0.2, wz: 1.0 },
+    hint: 'Turn turns well, even on the spot, but walks slowly (about a third of the commanded speed) and hardly sideways.',
+    stroll: [[0.4, 0, 0, 5], [0, 0, 0.8, 4], [0.4, 0, -0.6, 5], [0, 0, -0.8, 4], [0, 0, 0, 2]] },
+};
+const physics = { cpu: $('p-wasm'), gpu: $('p-gpu') };
+const sims = {};
+let wasmBytes = null, sim = null, policy = POLICIES[params.get('policy')] ? params.get('policy') : 'stride';
+let running = !params.has('paused'), switching = false;
+const seed = () => (params.has('seed') ? parseInt(params.get('seed'), 10) : (Math.random() * 1e9) | 0);
+async function simFor(name) {
+  if (!sims[name]) {
+    wasmBytes ??= new Uint8Array(await (await fetch(new URL('microduck_core.wasm', import.meta.url))).arrayBuffer());
+    const p = POLICIES[name];
+    sims[name] = await MicroduckSim.create({ wasm: wasmBytes, data: new URL(p.data, location.href), meta: new URL(p.meta, location.href) });
+  }
+  return sims[name];
+}
+try {
+  sim = await simFor(policy);
+  sim.reset(seed());
+} catch (e) {
+  physics.cpu.disabled = true;
+  physics.cpu.title = `The WebAssembly core did not load: ${e.message}`;
+  console.error(e);
+}
+physics.gpu.disabled = true;
+if (!navigator.gpu) { $('b-pt').disabled = true; $('b-pt').title = 'This browser has no WebGPU.'; }
+
+// A first hint at the bottom, until the duck is steered or pushed (or for a while)
+const coach = { el: $('coach'), dismissed: false };
+function dismissCoach() { coach.dismissed = true; coach.el.classList.remove('on'); }
+coach.el.textContent = touch ? 'The joystick steers the duck · drag the duck to push it'
+  : 'W A S D or the arrow keys steer the duck · right-drag it to push it';
+
+// Steering (js/steer.js: keys, or the joystick on touch screens); the autopilot strolls until you steer
+let autopilot = !params.has('manual');
+const steer = setupSteering({ max: { ...POLICIES[policy].limits }, rate: 2.5, onChange: () => { if (autopilot) setAutopilot(false); } });
+const auto = { cmd: { vx: 0, vy: 0, wz: 0 }, t: 0 };
+function autopilotCommand(dt) {
+  const stroll = POLICIES[policy].stroll, total = stroll.reduce((a, s) => a + s[3], 0);
+  let t = (auto.t += dt) % total, k = 0;
+  while (t >= stroll[k][3]) t -= stroll[k++][3];
+  // (eased toward the stroll's command as the steering eases: 0.75 m/s and 2.5 rad/s a second)
+  for (const [j, key] of ['vx', 'vy', 'wz'].entries()) {
+    const d = stroll[k][j] - auto.cmd[key], s = (key === 'wz' ? 2.5 : 0.75) * dt;
+    auto.cmd[key] += Math.abs(d) <= s ? d : Math.sign(d) * s;
+  }
+  return auto.cmd;
+}
+function setAutopilot(on) {
+  autopilot = on;
+  if (on) { Object.assign(auto.cmd, steer.command); auto.t = 0; }
+  else if (!coach.dismissed) dismissCoach();
+  show();
+}
+
+// The poses: those of the last two policy steps, drawn in between (smooth at any frame rate); after a fall (the task
+// stands the duck at the start again at once) the fallen pose held a moment
+const NB = 16, prevP = new Float32Array(NB * 7), curP = new Float32Array(NB * 7), drawP = new Float32Array(NB * 7);
+const fallP = new Float32Array(NB * 7);
+let fallHold = 0, poseVersion = 0, simAhead = 0;
+const stats = { steps: 0, us: 0, vx: 0, vy: 0, wz: 0, n: 0 };
+function restart() {
+  curP.set(sim.poses());
+  prevP.set(curP);
+  poseVersion++;
+  fallHold = 0;
+  simAhead = 0;
+  Object.assign(stats, { steps: 0, us: 0, vx: 0, vy: 0, wz: 0, n: 0 });
+}
+function interpolate(alpha) {
+  for (let b = 0; b < NB; b++) {
+    const o = b * 7;
+    for (let k = 0; k < 3; k++) drawP[o + k] = prevP[o + k] + (curP[o + k] - prevP[o + k]) * alpha;
+    let d = 0;
+    for (let k = 3; k < 7; k++) d += prevP[o + k] * curP[o + k];
+    const s = d < 0 ? -1 : 1;
+    let l = 0;
+    for (let k = 3; k < 7; k++) { drawP[o + k] = prevP[o + k] * (1 - alpha) + s * curP[o + k] * alpha; l += drawP[o + k] ** 2; }
+    l = 1 / Math.sqrt(l);
+    for (let k = 3; k < 7; k++) drawP[o + k] *= l;
+  }
+  return drawP;
+}
+let drawnKey = '';
+function draw(P, key) {
+  // (only when the pose changed: the path tracer keeps converging on a still image)
+  if (key === drawnKey) return;
+  drawnKey = key;
+  for (const { link, id } of scene.parts) {
+    const o = link * 7;
+    r.write_single_instance_transform_to_cpu([P[o], P[o + 1], P[o + 2]], [P[o + 3], P[o + 4], P[o + 5], P[o + 6]], id);
+  }
+}
+
+// Push the duck: right-drag it (or touch it and drag): an arrow shows the push, given on release (sim.push: the
+// trunk's velocity changed by it). The policy trained with pushes of 0.3 m/s; past about 0.6 m/s it falls.
+const PUSH_GAIN = 5, PUSH_MAX = 1.0;   // (m/s a metre of drag at the duck, m/s)
+let pushes = 0;
+function hitDuck(ray) {
+  const o = 0, c = [drawP[o], drawP[o + 1], 0.14], h = [0.09, 0.09, 0.145];
+  let t0 = 0, t1 = Infinity;
+  for (let k = 0; k < 3; k++) {
+    if (Math.abs(ray.dir[k]) < 1e-12) { if (Math.abs(ray.origin[k] - c[k]) > h[k]) return null; continue; }
+    let a = (c[k] - h[k] - ray.origin[k]) / ray.dir[k], b = (c[k] + h[k] - ray.origin[k]) / ray.dir[k];
+    if (a > b) [a, b] = [b, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+  }
+  return t0 <= t1 ? { t: t0 } : null;
+}
+const arrow = { svg: $('push-arrow'), line: $('push-line'), head: $('push-head'), dot: $('push-dot') };
+function drawArrow(a, b, speed) {
+  const col = speed < 0.4 ? '#4ade80' : speed < 0.6 ? '#fbbf24' : '#f87171';
+  arrow.svg.style.display = 'block';
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+  arrow.dot.setAttribute('cx', a[0]); arrow.dot.setAttribute('cy', a[1]);
+  arrow.dot.setAttribute('fill', col);
+  const long = l > 8;
+  for (const el of [arrow.line, arrow.head]) el.style.display = long ? '' : 'none';
+  if (!long) return;
+  const ux = dx / l, uy = dy / l, hl = Math.min(18, l * 0.6), hw = hl * 0.6;
+  const bx = b[0] - ux * hl, by = b[1] - uy * hl;
+  Object.entries({ x1: a[0], y1: a[1], x2: bx, y2: by, stroke: col }).forEach(([k, v]) => arrow.line.setAttribute(k, v));
+  arrow.head.setAttribute('points', `${b[0]},${b[1]} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`);
+  arrow.head.setAttribute('fill', col);
+}
+r.camera.attach(view, () => {}, (e, x, y) => {
+  if (!sim) return null;
+  const w = view.clientWidth, h = view.clientHeight;
+  const hit = hitDuck(r.camera.ray(x, y, w, h));
+  if (!hit) return null;
+  let v = [0, 0];
+  const move = (mx, my) => {
+    r.camera.update();
+    const f = r.camera.forward, right = norm(cross(f, [0, 0, 1])), fwd = norm([f[0], f[1], 0]);
+    const mpp = (2 * hit.t * Math.tan((r.camera.fovY(w / h) * Math.PI) / 360)) / h;   // (m a pixel at the duck)
+    const sx = (mx - x) * mpp, sy = -(my - y) * mpp;
+    v = [(right[0] * sx + fwd[0] * sy) * PUSH_GAIN, (right[1] * sx + fwd[1] * sy) * PUSH_GAIN];
+    const s = Math.hypot(v[0], v[1]), k = s > PUSH_MAX ? PUSH_MAX / s : 1;
+    v = [v[0] * k, v[1] * k];
+    drawArrow([x, y], [x + (mx - x) * k, y + (my - y) * k], s * k);
+  };
+  move(x, y);
+  return {
+    move,
+    end() {
+      arrow.svg.style.display = 'none';
+      if (Math.hypot(v[0], v[1]) > 0.03) { sim.push(v[0], v[1]); pushes++; if (!coach.dismissed) dismissCoach(); }
+    },
+  };
+});
+
+// The panel
+const show = () => {
+  physics.cpu.setAttribute('aria-pressed', String(!!sim));
+  physics.gpu.setAttribute('aria-pressed', 'false');
+  $('pol-stride').setAttribute('aria-pressed', String(policy === 'stride'));
+  $('pol-turn').setAttribute('aria-pressed', String(policy === 'turn'));
+  $('policy-hint').textContent = POLICIES[policy].hint;
+  $('b-gl').setAttribute('aria-pressed', String(r.backend === 'webgl2'));
+  $('b-pt').setAttribute('aria-pressed', String(r.backend === 'pathtracer'));
+  $('btn-auto').setAttribute('aria-pressed', String(autopilot));
+  $('btn-run').textContent = running ? 'Pause' : 'Run';
+};
+async function setPolicy(name) {
+  if (name === policy || switching || !sim) return;
+  switching = true;
+  $('status').textContent = `Loading the ${name === 'turn' ? 'Turn' : 'Stride'} policy...`;
+  try {
+    const s = await simFor(name);
+    s.reset(seed());
+    sim = s;
+    policy = name;
+    steer.setLimits(POLICIES[name].limits);
+    auto.t = 0;
+    restart();
+  } catch (e) {
+    $(`pol-${name}`).disabled = true;
+    $(`pol-${name}`).title = `This policy did not load: ${e.message}`;
+    console.error(e);
+  }
+  switching = false;
+  show();
+}
+$('pol-stride').onclick = () => setPolicy('stride');
+$('pol-turn').onclick = () => setPolicy('turn');
+const renderButton = (id, name) => {
+  $(id).onclick = async () => {
+    try { await setBackend(name); } catch (e) {
+      $(id).disabled = true; $(id).title = `${name} did not start: ${e.message}`; console.error(e);
+      await setBackend('webgl2');
+    }
+    show();
+  };
+};
+renderButton('b-gl', 'webgl2');
+renderButton('b-pt', 'pathtracer');
+$('btn-run').onclick = () => { running = !running; show(); };
+$('btn-reset').onclick = () => { if (sim) { sim.reset(seed()); auto.t = 0; restart(); } };
+$('btn-auto').onclick = () => setAutopilot(!autopilot);
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+    $('btn-run').click();
+  } else if (e.code === 'KeyR') $('btn-reset').click();
+  else if (e.code === 'KeyC') r.camera.reset();
+  else if (e.code === 'KeyP') setPolicy(policy === 'stride' ? 'turn' : 'stride');
+  else if (e.code === 'KeyG') $('btn-auto').click();
+});
+
+if (sim) restart();
+show();
+loading.done();
+setTimeout(() => { if (!coach.dismissed) coach.el.classList.add('on'); }, 600);
+setTimeout(() => { if (!coach.dismissed) dismissCoach(); }, 12000);
+
+// One policy step a 20 ms of wall time (at most 4 a frame); the duck drawn between the last two
+let last = performance.now(), fpsT = 0, fpsN = 0;
+const floorAt = { x: 0, y: 0 };
+const fmt = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d);
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  const manual = steer.update(dt);
+  let alpha = 1;
+  if (sim && running && !switching) {
+    if (fallHold > 0) {
+      fallHold -= dt;
+      simAhead = 0;
+    } else {
+      simAhead -= dt;
+      let n = 0;
+      const t0 = performance.now();
+      while (simAhead < 0 && n < 4) {
+        const c = autopilot ? autopilotCommand(sim.stepDt) : manual;
+        sim.setCommand(c.vx, c.vy, c.wz);
+        const before = curP.slice();
+        const flags = sim.step();
+        prevP.set(curP);
+        curP.set(sim.poses());
+        poseVersion++;
+        if (flags & sim.FLAGS.DONE) {
+          prevP.set(curP);
+          if (flags & sim.FLAGS.FELL) { fallP.set(before); fallHold = 0.8; simAhead = 0; break; }
+        }
+        const k = sim.counters();
+        stats.vx += k.velocity.vx; stats.vy += k.velocity.vy; stats.wz += k.velocity.yawRate; stats.n++;
+        simAhead += sim.stepDt;
+        n++;
+      }
+      if (n) { stats.us += performance.now() - t0; stats.steps += n; }
+      if (simAhead < -0.1) simAhead = 0;
+      alpha = Math.max(0, Math.min(1, 1 - simAhead / sim.stepDt));
+    }
+  }
+  const P = fallHold > 0 ? fallP : interpolate(alpha);
+  if (sim) draw(P, fallHold > 0 ? 'fall' : `${poseVersion}:${alpha.toFixed(3)}`);
+  // the camera follows the trunk (smoothly; at once after a jump), keeping what you panned
+  const cam = r.camera;
+  if (lastTarget) for (let k = 0; k < 3; k++) aim[k] += cam.target[k] - lastTarget[k];
+  if (!follow || Math.hypot(P[0] - follow[0], P[1] - follow[1]) > 1) follow = [P[0], P[1]];
+  else { const a = 1 - Math.exp(-dt / 0.35); follow[0] += (P[0] - follow[0]) * a; follow[1] += (P[1] - follow[1]) * a; }
+  cam.target = [follow[0] + aim[0], follow[1] + aim[1], aim[2]];
+  lastTarget = [...cam.target];
+  followFloor(r, scene.floor, follow, floorAt);
+  r.render();
+  fpsT += dt; fpsN++;
+  if (fpsT > 0.5) {
+    if (sim && !switching) {
+      const k = sim.counters(), n = Math.max(1, stats.n), c = k.command;
+      const mode = autopilot ? 'autopilot' : 'you steer';
+      $('status').innerHTML = `Speed <b>${fmt(stats.vx / n)}</b> m/s forward, <b>${fmt(stats.vy / n)}</b> sideways · turning <b>${fmt(stats.wz / n)}</b> rad/s<br>` +
+        `Command ${fmt(c.vx)} m/s, ${fmt(c.vy)}, ${fmt(c.yawRate)} rad/s (${mode})<br>` +
+        `${k.falls} ${k.falls === 1 ? 'fall' : 'falls'} · ${(fpsN / fpsT).toFixed(0)} FPS · ` +
+        `${stats.steps ? ((stats.us * 1000) / stats.steps).toFixed(0) : '--'} µs a step${running ? '' : ' · paused'}`;
+      stats.us = 0; stats.steps = 0; stats.vx = stats.vy = stats.wz = 0; stats.n = 0;
+    } else if (!sim) $('status').textContent = 'No physics.';
+    fpsT = 0; fpsN = 0;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__duck = { get sim() { return sim; }, renderer: r, steer, scene, get policy() { return policy; }, setPolicy,
+  get autopilot() { return autopilot; }, setAutopilot, get pushes() { return pushes; } };
+</script>
+</body></html>
