@@ -102,6 +102,17 @@ function hideHand(h) {
   const inst = handInst[h];
   for (const id of [...Object.values(inst.links), inst.cube, inst.goal]) r.write_single_instance_transform_to_cpu(HIDDEN, [0, 0, 0, 1], id);
 }
+// a grid wider than the scene's floor (2 m from its centre) gets a larger floor just below it
+let bigFloor = -1;
+function fitFloor(n) {
+  const G = gridSize(n), half = Math.max(...SPACING) * G / 2 + 0.5;
+  if (half <= 2) { if (bigFloor >= 0) r.write_single_instance_transform_to_cpu(HIDDEN, [0, 0, 0, 1], bigFloor); return; }
+  const f = r.instances[scene.floor], at = [f.pos[0], f.pos[1], f.pos[2] - 1e-4];
+  if (bigFloor < 0 || r.instances[bigFloor].scale[0] < half) {
+    if (bigFloor >= 0) r.write_single_instance_transform_to_cpu(HIDDEN, [0, 0, 0, 1], bigFloor);
+    bigFloor = r.register_graphics_instance(f.shape, at, [0, 0, 0, 1], f.color, [half, half, f.scale[2]]);
+  } else r.write_single_instance_transform_to_cpu(at, [0, 0, 0, 1], bigFloor);
+}
 // the camera: the single hand's view, or the grid's
 function frameCamera(n) {
   const G = gridSize(n);
@@ -232,6 +243,7 @@ function requestPoses() {
 function layoutHands() {
   const n = physicsChoice === 'gpu' ? gpu.hands : 1;
   for (let h = n; h < handInst.length; h++) hideHand(h);
+  fitFloor(n);
   frameCamera(n);
 }
 async function usePhysics(which) {
@@ -324,7 +336,8 @@ function frame(now) {
       const t0 = performance.now();
       while (simAhead < 0 && n < 5) { pullCube(); sim.step(); simAhead += 0.02; n++; }
       if (n) stepMs = (performance.now() - t0) / n;
-    } else if (physicsChoice === 'gpu' && gpu.sim) {
+    } else if (physicsChoice === 'gpu' && gpu.sim && !gpu.pending) {
+      // (no new steps while the last ones' poses are on their way: a GPU slower than real time is not flooded)
       while (simAhead < 0 && n < 5) { simAhead += 0.02; n++; }
       if (n) { gpu.sim.step(n); requestPoses(); }
     }

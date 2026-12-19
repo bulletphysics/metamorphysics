@@ -58,7 +58,7 @@ export async function loadWujiScene(r, base = new URL('./assets/', import.meta.u
   const box = boxMesh();
   const floorShape = r.register_shape(box.vertices, box.indices, -1, false);
   const floorZ = 0.415;
-  r.register_graphics_instance(floorShape, [-0.05, 0, floorZ - 0.01], [0, 0, 0, 1], [0.95, 0.95, 0.95, 1], [2, 2, 0.01]);
+  const floor = r.register_graphics_instance(floorShape, [-0.05, 0, floorZ - 0.01], [0, 0, 0, 1], [0.95, 0.95, 0.95, 1], [2, 2, 0.01]);
   // render.py's "studio" look: a white seamless background, a large softbox above
   const size = 0.8, rad = 12.0;
   r.set_lights({
@@ -73,5 +73,5 @@ export async function loadWujiScene(r, base = new URL('./assets/', import.meta.u
   r.set_background_color(0.94, 0.94, 0.945);
   const mount = meta.mountPos;
   Object.assign(r.camera, { target: [mount[0] - 0.07, mount[1], mount[2] + 0.06], distance: 0.21, yaw: 40, pitch: -26 });
-  return { meta, links, cube, goal, mount };
+  return { meta, links, cube, goal, mount, floor };
 }

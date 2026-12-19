@@ -3,8 +3,9 @@
 //
 // What WGSL changes here: hull_box's point buffers (CUDA's V3 buf0[CLIPN], buf1[CLIPN] swapped through pointers, and
 // mid, sp) are private arrays: clip[0..CLIPN) and clip[CLIPN..2 CLIPN) with the in / out halves as offsets; the hull
-// is read through hand_common's H_* (the shared copy or hulls[hc]); the outputs (pts, seps, normal) are pointers to the
-// caller's function variables.
+// is read through H_* below (the shared copy or hulls[hc]: WGSL has no pointers that could point at either); the
+// outputs (pts, seps, normal) are pointers to the caller's function variables; the shared Hull is copied field by
+// field (CUDA: as ints).
 
 // ------------------------------------------------------------------------------------------ the hull
 // (CUDA's const Hull* H: the hull in shared memory in k_collide when the block's threads share a collider, else

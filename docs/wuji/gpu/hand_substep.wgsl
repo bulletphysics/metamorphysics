@@ -1,4 +1,7 @@
 // hand_task.cu lines 714-849 in WGSL: k_substep. (after hand_common.wgsl)
+//
+// The self-collision pass (231 pairs, one world a thread, as on CUDA) is most of this kernel's time: ~165 us at
+// N = 64 on an RTX 5090 (~2 us without it), latency-bound with few worlds.
 
 // the hull (CUDA's const Hull* H = hulls_sc + (b - NSC)): hulls[hc]
 fn H_link() -> i32 { return hulls[hc].link; }
