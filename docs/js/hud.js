@@ -9,8 +9,7 @@ const ARROW = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"
 // The previous / next scene buttons (B, N): to the scene's neighbours in SCENES, keeping the chosen renderer
 function sceneNav() {
   const web = new URL('../', import.meta.url);
-  const here = SCENES.findIndex((s) => new URL(s.path, web).pathname === location.pathname ||
-    (s.path === 'index.html' && new URL('./', web).pathname === location.pathname));
+  const here = SCENES.findIndex((s) => new URL(s.path, web).pathname === location.pathname);
   if (here < 0 || SCENES.length < 2) return;
   const go = (k) => {
     const s = SCENES[(here + k + SCENES.length) % SCENES.length];
