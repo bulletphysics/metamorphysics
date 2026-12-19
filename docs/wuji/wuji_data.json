@@ -1,0 +1,631 @@
+{
+ "format": "wuji_data",
+ "version": 1,
+ "bytes": 1170272,
+ "sha256": "934ce50f8ffba61d0e47d0bd249e0547abab8214d2a2fb18299426af95182993",
+ "source": {
+  "repo": "/home/erwincoumans/dev/Wuji-Hand2-Metamorphysics",
+  "checkpoint": "/home/erwincoumans/dev/Wuji-Hand2-Metamorphysics/policies/wuji_hand2_reorient_mmp.pt",
+  "hand_task_cu_sha256": "6d401975bfb0d4a9bf6210920b1721dc7ff00d6f032f3e6a6912edbbe4250381",
+  "tds_bake_world": "wuji_hand2_cube_s2_p4_cs1_dr10_h30_ls0.0005_tf1_resp-11e9b71f241d6e5b"
+ },
+ "seed": 2027,
+ "header_bytes": 304,
+ "model_bytes": 5752,
+ "hull_bytes": 2144,
+ "num_hulls": 27,
+ "dims": {
+  "state": 53,
+  "control": 80,
+  "contacts": 972,
+  "impulses": 189,
+  "params": 4,
+  "rows": 2675
+ },
+ "layout": {
+  "q": 0,
+  "qd": 27,
+  "cube_q": 20,
+  "cube_qd": 47,
+  "targets": 0,
+  "kp": 20,
+  "kd": 40,
+  "torques": 60,
+  "params": 0,
+  "points": 4,
+  "state_dim": 53,
+  "control_dim": 80,
+  "contacts_dim": 972,
+  "impulses_dim": 189,
+  "params_dim": 4,
+  "rows_dim": 2675
+ },
+ "params": {
+  "names": [
+   "w_orientation_alignment",
+   "w_hand_pose",
+   "w_action_hf",
+   "w_torque",
+   "w_tip_slide",
+   "w_cage_escape",
+   "w_finger_collision",
+   "w_hold_escalation",
+   "w_palm_detach",
+   "align_bound",
+   "align_margin",
+   "action_scale",
+   "ema_alpha",
+   "warmup_steps",
+   "success_threshold",
+   "success_hold_steps",
+   "goal_switch_delay",
+   "min_goal_steps",
+   "cage_margin",
+   "cage_up_margin",
+   "cage_max_outside",
+   "cage_max_count",
+   "cage_drop_scale",
+   "cage_decay",
+   "contact_threshold",
+   "episode_steps",
+   "corruption",
+   "noise_joint",
+   "noise_pos",
+   "noise_ori",
+   "injection_prob",
+   "pitch_lo",
+   "pitch_hi",
+   "cube_pos_noise",
+   "pert_enabled",
+   "pert_interval_lo",
+   "pert_interval_hi",
+   "pert_min_speed",
+   "pert_max_speed",
+   "pert_warmup_time",
+   "pert_warmup_frac",
+   "pert_rampup_frac",
+   "pert_time_ramp",
+   "dr_enabled",
+   "dr_friction",
+   "dr_size",
+   "dr_cube_com",
+   "dr_mass_lo",
+   "dr_mass_hi",
+   "dr_kp_lo",
+   "dr_kp_hi",
+   "dr_kd_lo",
+   "dr_kd_hi",
+   "dr_bias",
+   "cur_enabled",
+   "cur_count_threshold",
+   "cur_delta_per_loop",
+   "cur_target_steps",
+   "cur_inc_rate",
+   "cur_dec_rate",
+   "cur_min_scale",
+   "cur_drop_gamma",
+   "max_common_steps",
+   "gravity",
+   "contact_margin",
+   "contact_slop",
+   "gravity_hand",
+   "self_collision",
+   "sc_stiffness",
+   "sc_damping",
+   "collide_debug"
+  ],
+  "play": [
+   15.0,
+   -0.20000000298023224,
+   -30.0,
+   -24.0,
+   -0.30000001192092896,
+   -500.0,
+   -1.0,
+   4.693999767303467,
+   0.5,
+   0.20000000298023224,
+   3.141590118408203,
+   0.5,
+   0.30000001192092896,
+   20.0,
+   0.20000000298023224,
+   13.0,
+   50.0,
+   0.0,
+   0.009999999776482582,
+   0.029999999329447746,
+   25.0,
+   37.5,
+   4.0,
+   0.5,
+   0.0010000000474974513,
+   3000.0,
+   0.0,
+   0.05999999865889549,
+   0.00800000037997961,
+   0.05000000074505806,
+   0.0,
+   -0.4000000059604645,
+   0.10000000149011612,
+   0.009999999776482582,
+   0.0,
+   0.6000000238418579,
+   1.7999999523162842,
+   0.05000000074505806,
+   0.15000000596046448,
+   3.0,
+   0.05000000074505806,
+   0.800000011920929,
+   1.0,
+   0.0,
+   0.0,
+   1.0,
+   0.003000000026077032,
+   0.4000000059604645,
+   1.600000023841858,
+   0.75,
+   1.5,
+   0.5,
+   2.0,
+   0.009999999776482582,
+   0.0,
+   3.0,
+   0.07999999821186066,
+   2000.0,
+   0.10000000149011612,
+   0.20000000298023224,
+   0.05000000074505806,
+   1.0,
+   200000.0,
+   9.8100004196167,
+   0.0020000000949949026,
+   0.0005000000237487257,
+   1.0,
+   2.0,
+   3000.0,
+   10.0,
+   0.0
+  ],
+  "train": [
+   15.0,
+   -0.20000000298023224,
+   -30.0,
+   -24.0,
+   -0.30000001192092896,
+   -500.0,
+   -1.0,
+   4.693999767303467,
+   0.5,
+   0.20000000298023224,
+   3.141590118408203,
+   0.5,
+   0.30000001192092896,
+   20.0,
+   0.20000000298023224,
+   13.0,
+   50.0,
+   0.0,
+   0.009999999776482582,
+   0.029999999329447746,
+   25.0,
+   37.5,
+   4.0,
+   0.5,
+   0.0010000000474974513,
+   2500.0,
+   1.0,
+   0.05999999865889549,
+   0.00800000037997961,
+   0.05000000074505806,
+   0.019999999552965164,
+   -0.4000000059604645,
+   0.10000000149011612,
+   0.009999999776482582,
+   1.0,
+   0.6000000238418579,
+   1.7999999523162842,
+   0.05000000074505806,
+   0.15000000596046448,
+   3.0,
+   0.05000000074505806,
+   0.800000011920929,
+   0.0,
+   1.0,
+   1.0,
+   1.0,
+   0.003000000026077032,
+   0.4000000059604645,
+   1.600000023841858,
+   0.75,
+   1.5,
+   0.5,
+   2.0,
+   0.009999999776482582,
+   0.0,
+   3.0,
+   0.07999999821186066,
+   2000.0,
+   0.10000000149011612,
+   0.20000000298023224,
+   0.05000000074505806,
+   1.0,
+   200000.0,
+   9.8100004196167,
+   0.0020000000949949026,
+   0.0005000000237487257,
+   1.0,
+   2.0,
+   3000.0,
+   10.0,
+   0.0
+  ]
+ },
+ "policy": {
+  "sizes": [
+   207,
+   512,
+   256,
+   128,
+   40
+  ],
+  "activation": "elu",
+  "normalizer_eps": 0.01,
+  "actions": 20,
+  "obs_actor": 207,
+  "obs_critic": 413,
+  "obs_row": 620,
+  "act_row": 32
+ },
+ "sections": {
+  "model": {
+   "offset": 304,
+   "bytes": 5752
+  },
+  "hulls": {
+   "offset": 6064,
+   "bytes": 57888
+  },
+  "params_play": {
+   "offset": 63952,
+   "bytes": 284
+  },
+  "params_train": {
+   "offset": 64240,
+   "bytes": 284
+  },
+  "state0": {
+   "offset": 64528,
+   "bytes": 212
+  },
+  "control0": {
+   "offset": 64752,
+   "bytes": 320
+  },
+  "tparams0": {
+   "offset": 65072,
+   "bytes": 16
+  },
+  "obs_mean": {
+   "offset": 65088,
+   "bytes": 828
+  },
+  "obs_std": {
+   "offset": 65920,
+   "bytes": 828
+  },
+  "W0": {
+   "offset": 66752,
+   "bytes": 423936
+  },
+  "b0": {
+   "offset": 490688,
+   "bytes": 2048
+  },
+  "W1": {
+   "offset": 492736,
+   "bytes": 524288
+  },
+  "b1": {
+   "offset": 1017024,
+   "bytes": 1024
+  },
+  "W2": {
+   "offset": 1018048,
+   "bytes": 131072
+  },
+  "b2": {
+   "offset": 1149120,
+   "bytes": 512
+  },
+  "W3": {
+   "offset": 1149632,
+   "bytes": 20480
+  },
+  "b3": {
+   "offset": 1170112,
+   "bytes": 160
+  }
+ },
+ "joints": [
+  "r_thumb_cmc_flex",
+  "r_thumb_cmc_abd",
+  "r_thumb_mcp",
+  "r_thumb_ip",
+  "r_index_finger_mcp_flex",
+  "r_index_finger_mcp_abd",
+  "r_index_finger_pip",
+  "r_index_finger_dip",
+  "r_middle_finger_mcp_flex",
+  "r_middle_finger_mcp_abd",
+  "r_middle_finger_pip",
+  "r_middle_finger_dip",
+  "r_ring_finger_mcp_flex",
+  "r_ring_finger_mcp_abd",
+  "r_ring_finger_pip",
+  "r_ring_finger_dip",
+  "r_pinky_mcp_flex",
+  "r_pinky_mcp_abd",
+  "r_pinky_pip",
+  "r_pinky_dip"
+ ],
+ "links": [
+  "r_mount",
+  "r_wrist",
+  "r_thumb_proximal",
+  "r_thumb_proximal_abd",
+  "r_thumb_middle",
+  "r_thumb_distal",
+  "r_thumb_tip",
+  "r_thumb_tip_sensor_frame",
+  "r_index_finger_proximal",
+  "r_index_finger_proximal_abd",
+  "r_index_finger_middle",
+  "r_index_finger_distal",
+  "r_index_finger_tip",
+  "r_index_finger_tip_sensor_frame",
+  "r_middle_finger_proximal",
+  "r_middle_finger_proximal_abd",
+  "r_middle_finger_middle",
+  "r_middle_finger_distal",
+  "r_middle_finger_tip",
+  "r_middle_finger_tip_sensor_frame",
+  "r_ring_finger_proximal",
+  "r_ring_finger_proximal_abd",
+  "r_ring_finger_middle",
+  "r_ring_finger_distal",
+  "r_ring_finger_tip",
+  "r_ring_finger_tip_sensor_frame",
+  "r_pinky_proximal",
+  "r_pinky_proximal_abd",
+  "r_pinky_middle",
+  "r_pinky_distal",
+  "r_pinky_tip",
+  "r_pinky_tip_sensor_frame",
+  "r_wrist_imu_frame"
+ ],
+ "colliders": [
+  "r_mount",
+  "r_wrist",
+  "r_thumb_proximal",
+  "r_thumb_proximal_abd",
+  "r_thumb_middle",
+  "r_thumb_distal",
+  "r_thumb_tip_sensor_frame",
+  "r_index_finger_proximal",
+  "r_index_finger_proximal_abd",
+  "r_index_finger_middle",
+  "r_index_finger_distal",
+  "r_index_finger_tip_sensor_frame",
+  "r_middle_finger_proximal",
+  "r_middle_finger_proximal_abd",
+  "r_middle_finger_middle",
+  "r_middle_finger_distal",
+  "r_middle_finger_tip_sensor_frame",
+  "r_ring_finger_proximal",
+  "r_ring_finger_proximal_abd",
+  "r_ring_finger_middle",
+  "r_ring_finger_distal",
+  "r_ring_finger_tip_sensor_frame",
+  "r_pinky_proximal",
+  "r_pinky_proximal_abd",
+  "r_pinky_middle",
+  "r_pinky_distal",
+  "r_pinky_tip_sensor_frame"
+ ],
+ "render": {
+  "bodies": [
+   {
+    "index": 0,
+    "name": "r_mount",
+    "mesh": "r_mount.STL"
+   },
+   {
+    "index": 1,
+    "name": "r_wrist",
+    "mesh": "r_wrist.STL"
+   },
+   {
+    "index": 2,
+    "name": "r_thumb_proximal",
+    "mesh": "r_thumb_proximal.STL"
+   },
+   {
+    "index": 3,
+    "name": "r_thumb_proximal_abd",
+    "mesh": "r_thumb_proximal_abd.STL"
+   },
+   {
+    "index": 4,
+    "name": "r_thumb_middle",
+    "mesh": "r_thumb_middle.STL"
+   },
+   {
+    "index": 5,
+    "name": "r_thumb_distal",
+    "mesh": "r_thumb_distal.STL"
+   },
+   {
+    "index": 6,
+    "name": "r_thumb_tip",
+    "mesh": null
+   },
+   {
+    "index": 7,
+    "name": "r_thumb_tip_sensor_frame",
+    "mesh": "r_thumb_tip_sensor_frame.STL"
+   },
+   {
+    "index": 8,
+    "name": "r_index_finger_proximal",
+    "mesh": "r_index_finger_proximal.STL"
+   },
+   {
+    "index": 9,
+    "name": "r_index_finger_proximal_abd",
+    "mesh": "r_index_finger_proximal_abd.STL"
+   },
+   {
+    "index": 10,
+    "name": "r_index_finger_middle",
+    "mesh": "r_index_finger_middle.STL"
+   },
+   {
+    "index": 11,
+    "name": "r_index_finger_distal",
+    "mesh": "r_index_finger_distal.STL"
+   },
+   {
+    "index": 12,
+    "name": "r_index_finger_tip",
+    "mesh": null
+   },
+   {
+    "index": 13,
+    "name": "r_index_finger_tip_sensor_frame",
+    "mesh": "r_index_finger_tip_sensor_frame.STL"
+   },
+   {
+    "index": 14,
+    "name": "r_middle_finger_proximal",
+    "mesh": "r_middle_finger_proximal.STL"
+   },
+   {
+    "index": 15,
+    "name": "r_middle_finger_proximal_abd",
+    "mesh": "r_middle_finger_proximal_abd.STL"
+   },
+   {
+    "index": 16,
+    "name": "r_middle_finger_middle",
+    "mesh": "r_middle_finger_middle.STL"
+   },
+   {
+    "index": 17,
+    "name": "r_middle_finger_distal",
+    "mesh": "r_middle_finger_distal.STL"
+   },
+   {
+    "index": 18,
+    "name": "r_middle_finger_tip",
+    "mesh": null
+   },
+   {
+    "index": 19,
+    "name": "r_middle_finger_tip_sensor_frame",
+    "mesh": "r_middle_finger_tip_sensor_frame.STL"
+   },
+   {
+    "index": 20,
+    "name": "r_ring_finger_proximal",
+    "mesh": "r_ring_finger_proximal.STL"
+   },
+   {
+    "index": 21,
+    "name": "r_ring_finger_proximal_abd",
+    "mesh": "r_ring_finger_proximal_abd.STL"
+   },
+   {
+    "index": 22,
+    "name": "r_ring_finger_middle",
+    "mesh": "r_ring_finger_middle.STL"
+   },
+   {
+    "index": 23,
+    "name": "r_ring_finger_distal",
+    "mesh": "r_ring_finger_distal.STL"
+   },
+   {
+    "index": 24,
+    "name": "r_ring_finger_tip",
+    "mesh": null
+   },
+   {
+    "index": 25,
+    "name": "r_ring_finger_tip_sensor_frame",
+    "mesh": "r_ring_finger_tip_sensor_frame.STL"
+   },
+   {
+    "index": 26,
+    "name": "r_pinky_proximal",
+    "mesh": "r_pinky_proximal.STL"
+   },
+   {
+    "index": 27,
+    "name": "r_pinky_proximal_abd",
+    "mesh": "r_pinky_proximal_abd.STL"
+   },
+   {
+    "index": 28,
+    "name": "r_pinky_middle",
+    "mesh": "r_pinky_middle.STL"
+   },
+   {
+    "index": 29,
+    "name": "r_pinky_distal",
+    "mesh": "r_pinky_distal.STL"
+   },
+   {
+    "index": 30,
+    "name": "r_pinky_tip",
+    "mesh": null
+   },
+   {
+    "index": 31,
+    "name": "r_pinky_tip_sensor_frame",
+    "mesh": "r_pinky_tip_sensor_frame.STL"
+   },
+   {
+    "index": 32,
+    "name": "r_wrist_imu_frame",
+    "mesh": null
+   },
+   {
+    "index": 33,
+    "name": "cube",
+    "mesh": null
+   },
+   {
+    "index": 34,
+    "name": "goal",
+    "mesh": null
+   }
+  ],
+  "pose_floats": 7,
+  "pose_layout": "position x y z, quaternion x y z w (world frame, z up)",
+  "urdf_meshes": "third_party/wuji/wuji-description/hand2/hand2_2/body/meshes/right",
+  "cube_half_extent": 0.027,
+  "goal_scale": 0.6,
+  "goal_offset": [
+   0.0,
+   0.0,
+   0.105
+  ],
+  "mount_pos": [
+   -1.6191488000014131e-06,
+   -4.1189801952817157e-07,
+   0.5002502070224586
+  ],
+  "die_faces": "+x 1, -x 6, +y 2, -y 5, +z 3, -z 4 (render.py FACE_PIPS)"
+ }
+}

@@ -1,0 +1,147 @@
+/* The settings panel of the Metamorphysics pages, as tinypathtracer's (erwincoumans.github.io/tinypathtracer):
+   closed at start (the image first), a round menu button in the corner with the title beside it, both fading out
+   after a few seconds without input; on phones a bottom sheet with a grabber to swipe it down. js/hud.js runs it. */
+:root {
+  --panel: rgba(15, 18, 25, 0.82); --border: rgba(255, 255, 255, 0.10); --text: #e6e9ef; --muted: #8f98a8;
+  --accent: #5fa8ff;
+}
+#hud {
+  position: fixed; top: 12px; left: 12px; width: 410px; max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px); overflow-y: auto; z-index: 5;
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  border-radius: 10px; padding: 10px 12px; font: 13px/1.45 system-ui, sans-serif;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+#hud.hidden { display: none; }
+.hud-grabber { display: none; }
+.hud-header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.hud-titles { margin-right: auto; }
+.hud-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+.hud-lineage { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.hud-paper { font-size: 12px; margin-top: 3px; }
+.hud-paper a { color: #8fb4ff; text-decoration: none; }
+.hud-paper a:hover { text-decoration: underline; }
+.hud-demo { font-size: 14px; color: #c9d0dc; margin: 2px 0 6px; }
+.hud-close {
+  flex: none; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.10); color: var(--text);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.hud-close:hover { background: rgba(255, 255, 255, 0.2); }
+#hud .row { color: #aab2c0; }
+#hud .row b { color: var(--text); font-weight: 500; }
+#hud { user-select: none; -webkit-user-select: none; }
+#hud a { user-select: text; -webkit-user-select: text; }
+#hud .choice { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+#hud .lbl { flex: none; width: 5.2em; color: #aab2c0; }
+/* a choice: its options as one segmented control */
+#hud .seg { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; overflow: hidden; }
+#hud .seg button:not(.hud-close) { border: none; border-radius: 0; padding: 5px 12px; background: rgba(255, 255, 255, 0.04); }
+#hud .seg button + button { border-left: 1px solid rgba(255, 255, 255, 0.16); }
+#hud .seg button[aria-pressed="true"] { background: #e6e9ef; color: #10131a; }
+#hud .buttons { margin-top: 8px; display: flex; gap: 6px; }
+#hud button:not(.hud-close) {
+  white-space: nowrap; background: #232a36; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer;
+}
+#hud button:not(.hud-close):hover { background: #2c3544; }
+#hud button[aria-pressed="true"] { background: #e6e9ef; color: #10131a; border-color: #e6e9ef; }
+#hud button:disabled { opacity: .45; cursor: not-allowed; }
+#hud .more { margin-top: 8px; }
+#hud .more a { color: #8fb4ff; }
+#hud .hint { margin-top: 8px; color: #7d8696; font-size: 12px; }
+.help-touch { display: none; }
+
+/* the menu button and the title beside it, when the panel is closed */
+#hud-pill {
+  position: fixed; top: 12px; left: 12px; display: flex; align-items: center; gap: 10px; z-index: 4;
+  transition: opacity 0.4s ease;
+}
+#hud:not(.hidden) ~ #hud-pill { display: none; }
+#hud-toggle {
+  width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 18, 25, 0.55); border: 1px solid var(--border); border-radius: 50%; color: var(--text);
+  cursor: pointer; opacity: 0.85; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+#hud-toggle:hover { opacity: 1; background: var(--panel); }
+#hud-toggle svg { width: 18px; height: 18px; }
+.pill-title { color: var(--text); font: 600 14px/1.2 system-ui, sans-serif; pointer-events: none;
+  padding: 7px 12px; border-radius: 18px; background: rgba(15, 18, 25, 0.55); border: 1px solid var(--border);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; }
+.pill-title span { font-weight: 400; color: #d0d5de; }
+body.idle #hud-pill { opacity: 0; pointer-events: none; }
+body.idle #viewport { cursor: none; }
+
+/* the previous / next scene buttons, at the screen's edges, as discreet as the menu button */
+.scene-nav {
+  position: fixed; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; padding: 0; z-index: 4;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 18, 25, 0.55); border: 1px solid var(--border); border-radius: 50%; color: var(--text);
+  cursor: pointer; opacity: 0.8; transition: opacity 0.4s ease;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.scene-nav:hover { opacity: 1; background: var(--panel); }
+.scene-nav svg { width: 18px; height: 18px; }
+.scene-nav.prev { left: 12px; }
+.scene-nav.next { right: 12px; }
+#hud:not(.hidden) ~ .scene-nav { display: none; }
+body.idle .scene-nav { opacity: 0; pointer-events: none; }
+
+/* phones and small touch screens: a bottom sheet */
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1024px) {
+  #hud {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
+    max-height: 55vh; max-height: 55dvh; border-radius: 16px 16px 0 0; border-bottom: none;
+    padding: 0 16px calc(14px + env(safe-area-inset-bottom)); font-size: 15px; overscroll-behavior: contain;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 15;
+  }
+  #hud.dragging { transition: none; }
+  .hud-grabber { display: block; position: sticky; top: 0; z-index: 1; padding: 8px 0 4px; margin: 0 -16px;
+    touch-action: none; cursor: grab; background: var(--panel); }
+  .hud-grabber::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px;
+    background: rgba(255, 255, 255, 0.38); }
+  .hud-header { touch-action: none; }
+  .hud-close { width: 44px; height: 44px; font-size: 26px; }
+  #hud button:not(.hud-close) { font-size: 15px; min-height: 40px; }
+  .help-keys { display: none; }
+  .help-touch { display: block; }
+  #hud-pill { top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
+  #hud-toggle { width: 44px; height: 44px; }
+  .pill-title { font-size: 13px; padding: 6px 10px; }
+  .scene-nav { width: 44px; height: 44px; }
+  .scene-nav.prev { left: calc(8px + env(safe-area-inset-left)); }
+  .scene-nav.next { right: calc(8px + env(safe-area-inset-right)); }
+  .pill-title span { display: none; }
+}
+
+/* the loading screen (as tinypathtracer's): a card with a progress bar over the page while it loads */
+#loading-overlay {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 25;
+  background: rgba(12, 14, 19, 0.84); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.35s ease; font: 13px/1.45 system-ui, sans-serif; color: var(--text);
+}
+#loading-overlay.gone { opacity: 0; pointer-events: none; }
+.loading-card {
+  width: min(460px, 88vw); background: #161922; border: 1px solid rgba(95, 168, 255, 0.35); border-radius: 10px;
+  padding: 18px 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.loading-brand { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.loading-title { font-size: 14px; color: #c9d0dc; margin: 2px 0 12px; }
+.progress-track { width: 100%; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(255, 255, 255, 0.10); margin-bottom: 9px; }
+.progress-bar { height: 100%; width: 3%; background: linear-gradient(90deg, #438dff, #77bdff); border-radius: 5px; transition: width 0.15s ease; }
+.loading-detail { font-size: 12px; color: var(--muted); min-height: 1.4em; }
+
+/* the steering joystick (js/steer.js): on touch screens, bottom right, as discreet as the menu button */
+.steer-pad {
+  position: fixed; right: calc(18px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 132px; height: 132px; border-radius: 50%; z-index: 6; touch-action: none;
+  background: rgba(15, 18, 25, 0.35); border: 1px solid var(--border);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity 0.4s ease;
+}
+.steer-knob {
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: rgba(230, 233, 239, 0.75); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); pointer-events: none;
+}
+body.idle .steer-pad:not(.active) { opacity: 0.35; }
+#hud:not(.hidden) ~ .steer-pad { display: none; }

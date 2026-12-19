@@ -1,0 +1,504 @@
+{
+ "source": "Wuji-Hand2-Metamorphysics render.py (link_visuals, mesh_rows, link_look, cube_rows, dice_atlas)",
+ "links": [
+  "r_mount",
+  "r_wrist",
+  "r_thumb_proximal",
+  "r_thumb_proximal_abd",
+  "r_thumb_middle",
+  "r_thumb_distal",
+  "r_thumb_tip",
+  "r_thumb_tip_sensor_frame",
+  "r_index_finger_proximal",
+  "r_index_finger_proximal_abd",
+  "r_index_finger_middle",
+  "r_index_finger_distal",
+  "r_index_finger_tip",
+  "r_index_finger_tip_sensor_frame",
+  "r_middle_finger_proximal",
+  "r_middle_finger_proximal_abd",
+  "r_middle_finger_middle",
+  "r_middle_finger_distal",
+  "r_middle_finger_tip",
+  "r_middle_finger_tip_sensor_frame",
+  "r_ring_finger_proximal",
+  "r_ring_finger_proximal_abd",
+  "r_ring_finger_middle",
+  "r_ring_finger_distal",
+  "r_ring_finger_tip",
+  "r_ring_finger_tip_sensor_frame",
+  "r_pinky_proximal",
+  "r_pinky_proximal_abd",
+  "r_pinky_middle",
+  "r_pinky_distal",
+  "r_pinky_tip",
+  "r_pinky_tip_sensor_frame",
+  "r_wrist_imu_frame"
+ ],
+ "vertexFloats": 9,
+ "numVertices": 44620,
+ "numIndices": 268182,
+ "indexByteOffset": 1606320,
+ "meshes": [
+  {
+   "name": "r_mount",
+   "link": 0,
+   "mesh": "r_mount.STL",
+   "material": "metal",
+   "color": [
+    0.03,
+    0.03,
+    0.035
+   ],
+   "fuzz": 0.55,
+   "vertexOffset": 0,
+   "vertexCount": 6627,
+   "indexOffset": 0,
+   "indexCount": 39894
+  },
+  {
+   "name": "r_wrist",
+   "link": 1,
+   "mesh": "r_wrist.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 6627,
+   "vertexCount": 3984,
+   "indexOffset": 39894,
+   "indexCount": 23976
+  },
+  {
+   "name": "r_thumb_proximal",
+   "link": 2,
+   "mesh": "r_thumb_proximal.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 10611,
+   "vertexCount": 919,
+   "indexOffset": 63870,
+   "indexCount": 5592
+  },
+  {
+   "name": "r_thumb_proximal_abd",
+   "link": 3,
+   "mesh": "r_thumb_proximal_abd.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 11530,
+   "vertexCount": 482,
+   "indexOffset": 69462,
+   "indexCount": 2916
+  },
+  {
+   "name": "r_thumb_middle",
+   "link": 4,
+   "mesh": "r_thumb_middle.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 12012,
+   "vertexCount": 310,
+   "indexOffset": 72378,
+   "indexCount": 1872
+  },
+  {
+   "name": "r_thumb_distal",
+   "link": 5,
+   "mesh": "r_thumb_distal.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 12322,
+   "vertexCount": 3881,
+   "indexOffset": 74250,
+   "indexCount": 23298
+  },
+  {
+   "name": "r_thumb_tip_sensor_frame",
+   "link": 7,
+   "mesh": "r_thumb_tip_sensor_frame.STL",
+   "material": "lambertian",
+   "color": [
+    0.035,
+    0.035,
+    0.04
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 16203,
+   "vertexCount": 1982,
+   "indexOffset": 97548,
+   "indexCount": 11868
+  },
+  {
+   "name": "r_index_finger_proximal",
+   "link": 8,
+   "mesh": "r_index_finger_proximal.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 18185,
+   "vertexCount": 567,
+   "indexOffset": 109416,
+   "indexCount": 3450
+  },
+  {
+   "name": "r_index_finger_proximal_abd",
+   "link": 9,
+   "mesh": "r_index_finger_proximal_abd.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 18752,
+   "vertexCount": 510,
+   "indexOffset": 112866,
+   "indexCount": 3072
+  },
+  {
+   "name": "r_index_finger_middle",
+   "link": 10,
+   "mesh": "r_index_finger_middle.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 19262,
+   "vertexCount": 999,
+   "indexOffset": 115938,
+   "indexCount": 6018
+  },
+  {
+   "name": "r_index_finger_distal",
+   "link": 11,
+   "mesh": "r_index_finger_distal.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 20261,
+   "vertexCount": 2666,
+   "indexOffset": 121956,
+   "indexCount": 15996
+  },
+  {
+   "name": "r_index_finger_tip_sensor_frame",
+   "link": 13,
+   "mesh": "r_index_finger_tip_sensor_frame.STL",
+   "material": "lambertian",
+   "color": [
+    0.035,
+    0.035,
+    0.04
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 22927,
+   "vertexCount": 1848,
+   "indexOffset": 137952,
+   "indexCount": 11070
+  },
+  {
+   "name": "r_middle_finger_proximal",
+   "link": 14,
+   "mesh": "r_middle_finger_proximal.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 24775,
+   "vertexCount": 567,
+   "indexOffset": 149022,
+   "indexCount": 3450
+  },
+  {
+   "name": "r_middle_finger_proximal_abd",
+   "link": 15,
+   "mesh": "r_middle_finger_proximal_abd.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 25342,
+   "vertexCount": 510,
+   "indexOffset": 152472,
+   "indexCount": 3072
+  },
+  {
+   "name": "r_middle_finger_middle",
+   "link": 16,
+   "mesh": "r_middle_finger_middle.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 25852,
+   "vertexCount": 999,
+   "indexOffset": 155544,
+   "indexCount": 6018
+  },
+  {
+   "name": "r_middle_finger_distal",
+   "link": 17,
+   "mesh": "r_middle_finger_distal.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 26851,
+   "vertexCount": 2666,
+   "indexOffset": 161562,
+   "indexCount": 15996
+  },
+  {
+   "name": "r_middle_finger_tip_sensor_frame",
+   "link": 19,
+   "mesh": "r_middle_finger_tip_sensor_frame.STL",
+   "material": "lambertian",
+   "color": [
+    0.035,
+    0.035,
+    0.04
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 29517,
+   "vertexCount": 1848,
+   "indexOffset": 177558,
+   "indexCount": 11070
+  },
+  {
+   "name": "r_ring_finger_proximal",
+   "link": 20,
+   "mesh": "r_ring_finger_proximal.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 31365,
+   "vertexCount": 567,
+   "indexOffset": 188628,
+   "indexCount": 3450
+  },
+  {
+   "name": "r_ring_finger_proximal_abd",
+   "link": 21,
+   "mesh": "r_ring_finger_proximal_abd.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 31932,
+   "vertexCount": 510,
+   "indexOffset": 192078,
+   "indexCount": 3072
+  },
+  {
+   "name": "r_ring_finger_middle",
+   "link": 22,
+   "mesh": "r_ring_finger_middle.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 32442,
+   "vertexCount": 999,
+   "indexOffset": 195150,
+   "indexCount": 6018
+  },
+  {
+   "name": "r_ring_finger_distal",
+   "link": 23,
+   "mesh": "r_ring_finger_distal.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 33441,
+   "vertexCount": 2666,
+   "indexOffset": 201168,
+   "indexCount": 15996
+  },
+  {
+   "name": "r_ring_finger_tip_sensor_frame",
+   "link": 25,
+   "mesh": "r_ring_finger_tip_sensor_frame.STL",
+   "material": "lambertian",
+   "color": [
+    0.035,
+    0.035,
+    0.04
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 36107,
+   "vertexCount": 1848,
+   "indexOffset": 217164,
+   "indexCount": 11070
+  },
+  {
+   "name": "r_pinky_proximal",
+   "link": 26,
+   "mesh": "r_pinky_proximal.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 37955,
+   "vertexCount": 543,
+   "indexOffset": 228234,
+   "indexCount": 3306
+  },
+  {
+   "name": "r_pinky_proximal_abd",
+   "link": 27,
+   "mesh": "r_pinky_proximal_abd.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 38498,
+   "vertexCount": 532,
+   "indexOffset": 231540,
+   "indexCount": 3204
+  },
+  {
+   "name": "r_pinky_middle",
+   "link": 28,
+   "mesh": "r_pinky_middle.STL",
+   "material": "metal",
+   "color": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "fuzz": 0.1,
+   "vertexOffset": 39030,
+   "vertexCount": 1052,
+   "indexOffset": 234744,
+   "indexCount": 6336
+  },
+  {
+   "name": "r_pinky_distal",
+   "link": 29,
+   "mesh": "r_pinky_distal.STL",
+   "material": "metal",
+   "color": [
+    0.8,
+    0.81,
+    0.83
+   ],
+   "fuzz": 0.3,
+   "vertexOffset": 40082,
+   "vertexCount": 2666,
+   "indexOffset": 241080,
+   "indexCount": 15996
+  },
+  {
+   "name": "r_pinky_tip_sensor_frame",
+   "link": 31,
+   "mesh": "r_pinky_tip_sensor_frame.STL",
+   "material": "lambertian",
+   "color": [
+    0.035,
+    0.035,
+    0.04
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 42748,
+   "vertexCount": 1848,
+   "indexOffset": 257076,
+   "indexCount": 11070
+  },
+  {
+   "name": "die",
+   "link": -1,
+   "material": "lambertian",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "fuzz": 0.0,
+   "vertexOffset": 44596,
+   "vertexCount": 24,
+   "indexOffset": 268146,
+   "indexCount": 36
+  }
+ ],
+ "cubeHalf": 0.027,
+ "goalScale": 0.6,
+ "goalOffset": [
+  0.0,
+  0.0,
+  0.105
+ ],
+ "mountPos": [
+  -1.6191488000014131e-06,
+  -4.1189801952817157e-07,
+  0.5002502070224586
+ ],
+ "upAxis": 2
+}
