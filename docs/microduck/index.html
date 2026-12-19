@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Metamorphysics: MMP Microduck</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../css/hud.css">
 <style>
 html, body { margin: 0; height: 100%; background: #b3c7e0; font: 14px system-ui, sans-serif; overflow: hidden; }
@@ -74,10 +75,11 @@ setupHud({ viewport: view });
 const loading = loadingScreen('MMP Microduck: walking, steered by you');
 loading.set('Starting the renderer...', 0.05);
 const backend = params.get('render') || params.get('backend') || (navigator.gpu ? 'pathtracer' : 'webgl2');
-let r;
+let r, noPathTracer = navigator.gpu ? null : 'This browser has no WebGPU.';
 try {
   r = await TinyRenderer.create(view, { backend, upAxis: 2, onProgress: loading.fromPathTracer(0.05, 0.4) });
 } catch (e) {
+  if (backend === 'pathtracer') { noPathTracer = e.message; console.warn(e.message); }
   r = await TinyRenderer.create(view, { backend: 'webgl2', upAxis: 2 });
 }
 loading.set('Loading the duck\'s meshes and polishing the floor...', 0.45);
@@ -98,14 +100,26 @@ const withCoats = () => {
 };
 withCoats();
 const setBackend = async (name) => { await r.set_backend(name); withCoats(); };
-// the camera: the films' view (yaw 47, pitch -11, a 64 degree lens), a little farther; its target follows the trunk
-Object.assign(r.camera, { fov: 64, yaw: 47, pitch: -12, distance: 0.55, target: [0.02, 0, 0.135] });
-r.camera.home = { target: [...r.camera.target], distance: r.camera.distance, yaw: r.camera.yaw, pitch: r.camera.pitch };
+// the camera: the films' view (yaw 47, pitch -11, a 64 degree lens), a little farther; on a portrait screen (which
+// sees the lens's angle across, and more up and down) a longer lens from higher (less sky); its target follows the trunk
 const AIM = [0.02, 0, 0.135];   // (the target relative to the trunk's ground point)
+const portrait = () => view.clientWidth < view.clientHeight;
+const home = () => (portrait() ? { fov: 44, distance: 0.5, pitch: -22 } : { fov: 64, distance: 0.55, pitch: -12 });
+Object.assign(r.camera, { yaw: 47, target: [...AIM], ...home() });
 let aim = [...AIM], follow = null, lastTarget = null;
 const resetCamera = r.camera.reset.bind(r.camera);
-r.camera.reset = () => { resetCamera(); aim = [...AIM]; lastTarget = null; follow = null; };
-window.addEventListener('resize', () => r.resize());
+r.camera.reset = () => {
+  const { fov, ...h } = home();
+  r.camera.home = { target: [...AIM], yaw: 47, ...h };
+  resetCamera();
+  r.camera.fov = fov;
+  aim = [...AIM]; lastTarget = null; follow = null;
+};
+let wasPortrait = portrait();
+window.addEventListener('resize', () => {
+  r.resize();
+  if (portrait() !== wasPortrait) { wasPortrait = portrait(); r.camera.reset(); }   // (a phone turned: the view refitted)
+});
 
 // The physics: the CPU core with the chosen policy's data (the other one loaded when chosen)
 loading.set('Loading the physics and the policy (WebAssembly)...', 0.75);
@@ -140,7 +154,7 @@ try {
   console.error(e);
 }
 physics.gpu.disabled = true;
-if (!navigator.gpu) { $('b-pt').disabled = true; $('b-pt').title = 'This browser has no WebGPU.'; }
+if (noPathTracer) { $('b-pt').disabled = true; $('b-pt').title = noPathTracer; }
 
 // A first hint at the bottom, until the duck is steered or pushed (or for a while)
 const coach = { el: $('coach'), dismissed: false };
@@ -150,7 +164,14 @@ coach.el.textContent = touch ? 'The joystick steers the duck · drag the duck to
 
 // Steering (js/steer.js: keys, or the joystick on touch screens); the autopilot strolls until you steer
 let autopilot = !params.has('manual');
-const steer = setupSteering({ max: { ...POLICIES[policy].limits }, rate: 2.5, onChange: () => { if (autopilot) setAutopilot(false); } });
+// (a command growing is you steering; one easing back to 0 after you let go is not)
+const lastSteer = { vx: 0, vy: 0, wz: 0 };
+const steered = (c) => {
+  const grew = ['vx', 'vy', 'wz'].some((k) => Math.abs(c[k]) > Math.abs(lastSteer[k]) + 1e-9);
+  Object.assign(lastSteer, c);
+  if (grew && autopilot) setAutopilot(false);
+};
+const steer = setupSteering({ max: { ...POLICIES[policy].limits }, rate: 2.5, onChange: steered });
 const auto = { cmd: { vx: 0, vy: 0, wz: 0 }, t: 0 };
 function autopilotCommand(dt) {
   const stroll = POLICIES[policy].stroll, total = stroll.reduce((a, s) => a + s[3], 0);
@@ -210,8 +231,9 @@ function draw(P, key) {
 }
 
 // Push the duck: right-drag it (or touch it and drag): an arrow shows the push, given on release (sim.push: the
-// trunk's velocity changed by it). The policy trained with pushes of 0.3 m/s; past about 0.6 m/s it falls.
-const PUSH_GAIN = 5, PUSH_MAX = 1.0;   // (m/s a metre of drag at the duck, m/s)
+// trunk's velocity changed by it), along the ground as the drag goes on the screen (up: away from you). The policy
+// trained with pushes of 0.3 m/s; past about 0.6 m/s it falls.
+const PUSH_GAIN = 2.2, PUSH_MAX = 1.0;   // (m/s for a drag across the screen's short side, m/s)
 let pushes = 0;
 function hitDuck(ray) {
   const o = 0, c = [drawP[o], drawP[o + 1], 0.14], h = [0.09, 0.09, 0.145];
@@ -249,9 +271,8 @@ r.camera.attach(view, () => {}, (e, x, y) => {
   const move = (mx, my) => {
     r.camera.update();
     const f = r.camera.forward, right = norm(cross(f, [0, 0, 1])), fwd = norm([f[0], f[1], 0]);
-    const mpp = (2 * hit.t * Math.tan((r.camera.fovY(w / h) * Math.PI) / 360)) / h;   // (m a pixel at the duck)
-    const sx = (mx - x) * mpp, sy = -(my - y) * mpp;
-    v = [(right[0] * sx + fwd[0] * sy) * PUSH_GAIN, (right[1] * sx + fwd[1] * sy) * PUSH_GAIN];
+    const k0 = PUSH_GAIN / Math.min(w, h), sx = (mx - x) * k0, sy = -(my - y) * k0;
+    v = [right[0] * sx + fwd[0] * sy, right[1] * sx + fwd[1] * sy];
     const s = Math.hypot(v[0], v[1]), k = s > PUSH_MAX ? PUSH_MAX / s : 1;
     v = [v[0] * k, v[1] * k];
     drawArrow([x, y], [x + (mx - x) * k, y + (my - y) * k], s * k);
@@ -303,7 +324,7 @@ $('pol-turn').onclick = () => setPolicy('turn');
 const renderButton = (id, name) => {
   $(id).onclick = async () => {
     try { await setBackend(name); } catch (e) {
-      $(id).disabled = true; $(id).title = `${name} did not start: ${e.message}`; console.error(e);
+      $(id).disabled = true; $(id).title = e.message; console.warn(e.message);
       await setBackend('webgl2');
     }
     show();
@@ -333,10 +354,11 @@ setTimeout(() => { if (!coach.dismissed) coach.el.classList.add('on'); }, 600);
 setTimeout(() => { if (!coach.dismissed) dismissCoach(); }, 12000);
 
 // One policy step a 20 ms of wall time (at most 4 a frame); the duck drawn between the last two
-let last = performance.now(), fpsT = 0, fpsN = 0;
+let last = performance.now(), fpsT = 0, fpsN = 0, renderError = null;
 const floorAt = { x: 0, y: 0 };
 const fmt = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d);
 function frame(now) {
+  requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   const manual = steer.update(dt);
@@ -348,12 +370,14 @@ function frame(now) {
     } else {
       simAhead -= dt;
       let n = 0;
-      const t0 = performance.now();
       while (simAhead < 0 && n < 4) {
         const c = autopilot ? autopilotCommand(sim.stepDt) : manual;
         sim.setCommand(c.vx, c.vy, c.wz);
         const before = curP.slice();
+        const t0 = performance.now();
         const flags = sim.step();
+        stats.us += performance.now() - t0;
+        stats.steps++;
         prevP.set(curP);
         curP.set(sim.poses());
         poseVersion++;
@@ -366,7 +390,6 @@ function frame(now) {
         simAhead += sim.stepDt;
         n++;
       }
-      if (n) { stats.us += performance.now() - t0; stats.steps += n; }
       if (simAhead < -0.1) simAhead = 0;
       alpha = Math.max(0, Math.min(1, 1 - simAhead / sim.stepDt));
     }
@@ -381,21 +404,23 @@ function frame(now) {
   cam.target = [follow[0] + aim[0], follow[1] + aim[1], aim[2]];
   lastTarget = [...cam.target];
   followFloor(r, scene.floor, follow, floorAt);
-  r.render();
+  try { r.render(); } catch (e) {
+    if (!renderError) { renderError = e.message; console.error(e); }
+  }
   fpsT += dt; fpsN++;
   if (fpsT > 0.5) {
     if (sim && !switching) {
       const k = sim.counters(), n = Math.max(1, stats.n), c = k.command;
       const mode = autopilot ? 'autopilot' : 'you steer';
       $('status').innerHTML = `Speed <b>${fmt(stats.vx / n)}</b> m/s forward, <b>${fmt(stats.vy / n)}</b> sideways · turning <b>${fmt(stats.wz / n)}</b> rad/s<br>` +
-        `Command ${fmt(c.vx)} m/s, ${fmt(c.vy)}, ${fmt(c.yawRate)} rad/s (${mode})<br>` +
+        `Command ${fmt(c.vx)} m/s forward, ${fmt(c.vy)} sideways · turning ${fmt(c.yawRate)} rad/s (${mode})<br>` +
         `${k.falls} ${k.falls === 1 ? 'fall' : 'falls'} · ${(fpsN / fpsT).toFixed(0)} FPS · ` +
-        `${stats.steps ? ((stats.us * 1000) / stats.steps).toFixed(0) : '--'} µs a step${running ? '' : ' · paused'}`;
+        `${stats.steps ? ((stats.us * 1000) / stats.steps).toFixed(0) : '--'} µs a step${running ? '' : ' · paused'}` +
+        (renderError ? `<br>The renderer failed: ${renderError.replace(/[<&]/g, '')}` : '');
       stats.us = 0; stats.steps = 0; stats.vx = stats.vy = stats.wz = 0; stats.n = 0;
     } else if (!sim) $('status').textContent = 'No physics.';
     fpsT = 0; fpsN = 0;
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 window.__duck = { get sim() { return sim; }, renderer: r, steer, scene, get policy() { return policy; }, setPolicy,
