@@ -1,0 +1,379 @@
+{
+ "_doc": "benchmarks: one front-page tile each (animated preview rendered by its preview.cmd, {dir} = frame directory; headline = scenario id shown on the tile). scenarios: one line each; scenarios sharing a group share a chart. cmd runs from examples/python. The metric is metric_regex (named groups steps, ms_step, optional fps; overridable per scenario) applied to stdout; render_boxes runs with --no-vsync so frames are not paced by the display. Unless a scenario sets profile:false, one extra --profile-tables run stores the per-stage ms/frame (single GPU only). piper_pick runs with its viewer (rendering is part of the measured step; --exit-when-done closes it afterwards) and render_boxes is only run at 64^3. Wall time per run is meant to be about 10 s; piper_pick runs pgs contacts with PGS joints and with DVI joints (pgs+dvi). A scenario with envs: N reports fps = N * 1000 / ms_step (environment-steps per second), as for piper_pick, whose output has no frame rate. piper_dvi_64x64 simulates 1.5 s and skips the profile run to stay near 15 s. The pgs+dvi series runs the DVI joint block in float (--dvi-single-precision): about 1.5x faster at 4096 arms; the default double precision costs 36 ms/step at 64x64. cairn runs from the settled cairn (assets/cairn/cairn.json); fps there is cairns*1000/ms. terrain runs headless (--check, which also fails the run if a body falls through the mesh); a tile of the terrain is one environment, so fps = tiles * 1000 / ms_step. Newton comparisons (example_newton_*.py, Newton 1.6 with mujoco-warp 3.12) run headless on both sides, so the engines time the same thing; Newton's piper runs out of GPU memory at 64x64 and its dominoes out of host memory at 4x4. humanoids_one_world times --steps 200 headless (after 2 untimed steps); its output has no step count, so the scenario's steps gives it, and fps = humanoids * 1000 / ms_step (humanoid-steps per second). Its preview is drawn in the window (--seconds, --capture), at 4096 humanoids.",
+ "benchmarks": [
+  {
+   "id": "render_boxes",
+   "title": "Falling box stack",
+   "blurb": "render_boxes.py: a 64x64x64 grid (262,144 boxes) collapsing onto a ground plane, on GPU 0, GPU 1 and both.",
+   "headline": "boxes_64_gpu0",
+   "preview": {
+    "cmd": "python3 render_boxes.py 64 64 64 --steps 300 --gpus 0 --capture {dir} 5 --orbit 15",
+    "fps": 20,
+    "width": 480
+   }
+  },
+  {
+   "id": "piper_pick",
+   "title": "Piper pick and hold",
+   "blurb": "piper_pick.py: AgileX Piper arms grasping a 2 cm cube by contact friction on a grid of tables (32x32 and 64x64 robots).",
+   "headline": "piper_64x64",
+   "preview": {
+    "cmd": "python3 piper_pick.py 64 64 --closeup --reach-seconds 1.5 --grip-seconds .6 --lift-seconds 1.5 --hold-seconds 3 --hold-rotate 60 --seconds 8 --orbit 10 --capture {dir} 6",
+    "fps": 20,
+    "width": 560
+   }
+  },
+  {
+   "id": "cairn",
+   "title": "Stone cairns",
+   "blurb": "cairn.py: convex stones (45 per cairn, 3.6-30 cm, 14-vertex hulls) stacked on a static plane, one cairn per environment; 32x32 and 64x64 cairns (46k and 184k stones).",
+   "headline": "cairn_64x64",
+   "preview": {
+    "cmd": "python3 cairn.py 64 64 --closeup --steps 480 --capture {dir} 3 --orbit 45 --exit-when-done --vsync",
+    "fps": 20,
+    "width": 520
+   }
+  },
+  {
+   "id": "terrain",
+   "title": "Bodies on a terrain mesh",
+   "blurb": "terrain.py: one world of N x N tiles of a 60 m heightfield terrain (8192 triangles and 600 boxes and spheres per tile), one continuous static triangle mesh with mesh edge flags; 4x4, 8x8 and 16x16 tiles (131k / 524k / 2.1M triangles, 9600 / 38k / 154k bodies), one tile per environment.",
+   "headline": "terrain_8x8",
+   "preview": {
+    "cmd": "python3 terrain.py 8 8 --closeup --steps 160 --capture {dir} 2 --orbit 30 --vsync",
+    "fps": 20,
+    "width": 520
+   }
+  },
+  {
+   "id": "dominoes",
+   "title": "Dominoes: Metamorphysics vs Newton",
+   "blurb": "dominoes.py (PEEL's Dominos as 16 concentric rings, 5120 dominoes per scene, friction 0.1) against example_newton_dominoes.py, the same scene in Newton (XPBD, 10 substeps of 20 iterations, as Newton's own domino example); 1x1 and 2x2 scenes, headless, 600 steps of 1/60 s. Newton cannot build 4x4 (81,920 dominoes) in 62 GB of host memory.",
+   "headline": "dominoes_2x2",
+   "preview": {
+    "cmd": "python3 dominoes.py 2 2 --closeup --steps 360 --capture {dir} 4 --orbit 8 --vsync --no-picking",
+    "fps": 20,
+    "width": 520
+   }
+  },
+  {
+   "id": "sdf_dcd",
+   "title": "SDF gear stacks",
+   "blurb": "sdf_dcd.py: ten concave voxel-SDF gears per stack, in 25x25 and 50x50 grids (6,250 and 25,000 gears). CUDA SDF collision detection with temporal caching and 60 Hz PGS contacts; scale 1, four collision steps per 1/60 s frame. Headless timings include state downloads and finite-state validation; fps counts stack-frames per second.",
+   "headline": "sdf_gears_50x50",
+   "preview": {
+    "cmd": "python3 sdf_dcd.py --module-dir ../../dashboard/build --scene gears 50 50 --closeup --scale 1 --substeps 4 --contact-hertz 60 --steps 300 --capture {dir} 3 --vsync --no-picking",
+    "fps": 20,
+    "width": 480
+   }
+  },
+  {
+   "id": "humanoids_one_world",
+   "title": "Humanoids in one world",
+   "blurb": "humanoids_one_world.py: dm_control's humanoid (21 hinges, 16 capsule and sphere bodies), 4096 and 32768 of them 3 m apart in one world, all colliding with each other and the ground; each a GPU robot (articulated body algorithm) with its contacts in the PGS manifold model, 4 sub-steps per 5 ms step. Headless; fps counts humanoid-steps per second.",
+   "headline": "humanoids_32768",
+   "preview": {
+    "cmd": "python3 humanoids_one_world.py 4096 --seconds 3 --capture {dir} 2",
+    "fps": 25,
+    "width": 520
+   }
+  },
+  {
+   "id": "wuji_hand",
+   "title": "Wuji Hand 2 in-hand manipulation",
+   "blurb": "wuji_hand.py: pre-trained RL policy (CUTLASS BF16 actor + baked TDS + convex-hull SAT narrowphase, single CUDA graph) reorienting a cube in-hand; 4096, 16384 and 32768 parallel hands at 50 Hz policy / 200 Hz physics (fps counts env-steps per second).",
+   "headline": "wuji_32768",
+   "preview": {
+    "cmd": "python3 wuji_hand.py 4096 --render-hands 256 --closeup --seconds 6 --orbit 10 --capture {dir} 3 --vsync",
+    "fps": 20,
+    "width": 520
+   }
+  },
+  {
+   "id": "nvidia_dex",
+   "title": "NVIDIA Dex: Rizon 4s + Sharpa Wave peg insertion",
+   "blurb": "nvidia_dex.py: Metamorphysics-trained unassisted NVIDIA Dex guarded C+ LSTM policy (BF16 Tensor Cores + baked TDS soft-contact + guarded DaT, single CUDA graph) driving 29-DoF Rizon 4s arms + Sharpa Wave 5-finger hands to pick up randomly dropped & 3D-oriented FMB peg 93, reorient in-hand, and insert into randomly placed board 571; 1024, 4096 and 8192 parallel robots at 60 Hz policy / 120 Hz physics (fps counts env-steps per second).",
+   "headline": "nvidia_dex_8192",
+   "preview": {
+    "cmd": "python3 nvidia_dex.py 1024 --render-robots 25 --closeup --seconds 7.0 --orbit 8 --capture {dir} 4 --vsync",
+    "fps": 20,
+    "width": 520
+   }
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "boxes_64_gpu0",
+   "group": "render_boxes 64^3 (262144 boxes)",
+   "series": "GPU 0",
+   "cmd": "python3 render_boxes.py 64 64 64 --steps 300 --gpus 0 --no-vsync",
+   "benchmark": "render_boxes"
+  },
+  {
+   "id": "boxes_64_gpu1",
+   "required_gpus": 2,
+   "group": "render_boxes 64^3 (262144 boxes)",
+   "series": "GPU 1",
+   "cmd": "python3 render_boxes.py 64 64 64 --steps 300 --gpus 1 --no-vsync",
+   "benchmark": "render_boxes"
+  },
+  {
+   "id": "boxes_64_gpu01",
+   "required_gpus": 2,
+   "group": "render_boxes 64^3 (262144 boxes)",
+   "series": "GPU 0+1",
+   "cmd": "python3 render_boxes.py 64 64 64 --steps 300 --gpus 0,1 --no-vsync",
+   "benchmark": "render_boxes"
+  },
+  {
+   "id": "piper_32x32",
+   "benchmark": "piper_pick",
+   "group": "piper_pick (2.5 s pick, 240 Hz)",
+   "series": "pgs 32x32",
+   "cmd": "python3 piper_pick.py --exit-when-done 32 32 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 2.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1024
+  },
+  {
+   "id": "piper_64x64",
+   "benchmark": "piper_pick",
+   "group": "piper_pick (2.5 s pick, 240 Hz)",
+   "series": "pgs 64x64",
+   "cmd": "python3 piper_pick.py --exit-when-done 64 64 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 2.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4096
+  },
+  {
+   "id": "piper_dvi_32x32",
+   "benchmark": "piper_pick",
+   "group": "piper_pick (2.5 s pick, 240 Hz)",
+   "series": "pgs+dvi (fp32) 32x32",
+   "cmd": "python3 piper_pick.py --exit-when-done --solvers pgs+dvi --dvi-single-precision 32 32 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 2.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1024
+  },
+  {
+   "id": "piper_dvi_64x64",
+   "benchmark": "piper_pick",
+   "group": "piper_pick (2.5 s pick, 240 Hz)",
+   "series": "pgs+dvi (fp32) 64x64",
+   "cmd": "python3 piper_pick.py --exit-when-done --solvers pgs+dvi --dvi-single-precision 64 64 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 1.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4096,
+   "profile": false
+  },
+  {
+   "id": "cairn_32x32",
+   "benchmark": "cairn",
+   "group": "cairn (45 convex stones each, 8 sub-steps, 240 Hz)",
+   "series": "32x32 cairns",
+   "cmd": "python3 cairn.py 32 32 --steps 600 --exit-when-done --no-vsync",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1024
+  },
+  {
+   "id": "cairn_64x64",
+   "benchmark": "cairn",
+   "group": "cairn (45 convex stones each, 8 sub-steps, 240 Hz)",
+   "series": "64x64 cairns",
+   "cmd": "python3 cairn.py 64 64 --steps 600 --exit-when-done --no-vsync",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4096
+  },
+  {
+   "id": "terrain_4x4",
+   "benchmark": "terrain",
+   "group": "terrain (600 bodies per 60 m tile, PGS, 240 Hz)",
+   "series": "4x4 tiles",
+   "cmd": "python3 terrain.py --check 4 4 --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 16
+  },
+  {
+   "id": "terrain_8x8",
+   "benchmark": "terrain",
+   "group": "terrain (600 bodies per 60 m tile, PGS, 240 Hz)",
+   "series": "8x8 tiles",
+   "cmd": "python3 terrain.py --check 8 8 --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 64
+  },
+  {
+   "id": "terrain_16x16",
+   "benchmark": "terrain",
+   "group": "terrain (600 bodies per 60 m tile, PGS, 240 Hz)",
+   "series": "16x16 tiles",
+   "cmd": "python3 terrain.py --check 16 16 --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 256
+  },
+  {
+   "id": "dominoes_1x1",
+   "benchmark": "dominoes",
+   "group": "dominoes (5120 per scene, 1/60 s steps): Metamorphysics vs Newton",
+   "series": "Metamorphysics 1x1",
+   "cmd": "python3 dominoes.py 1 1 --headless --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1
+  },
+  {
+   "id": "newton_dominoes_1x1",
+   "benchmark": "dominoes",
+   "group": "dominoes (5120 per scene, 1/60 s steps): Metamorphysics vs Newton",
+   "series": "Newton XPBD 1x1",
+   "cmd": "python3 newton/example_newton_dominoes.py 1 1 --viewer null --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1,
+   "timeout": 1500
+  },
+  {
+   "id": "dominoes_2x2",
+   "benchmark": "dominoes",
+   "group": "dominoes (5120 per scene, 1/60 s steps): Metamorphysics vs Newton",
+   "series": "Metamorphysics 2x2",
+   "cmd": "python3 dominoes.py 2 2 --headless --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4
+  },
+  {
+   "id": "newton_dominoes_2x2",
+   "benchmark": "dominoes",
+   "group": "dominoes (5120 per scene, 1/60 s steps): Metamorphysics vs Newton",
+   "series": "Newton XPBD 2x2",
+   "cmd": "python3 newton/example_newton_dominoes.py 2 2 --viewer null --steps 600",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4,
+   "timeout": 1500
+  },
+  {
+   "id": "piper_headless_32x32",
+   "benchmark": "piper_pick",
+   "group": "piper_pick headless (1/240 s steps): Metamorphysics vs Newton",
+   "series": "Metamorphysics 32x32",
+   "cmd": "python3 piper_pick.py --headless 32 32 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 2.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1024,
+   "profile": false
+  },
+  {
+   "id": "piper_headless_64x64",
+   "benchmark": "piper_pick",
+   "group": "piper_pick headless (1/240 s steps): Metamorphysics vs Newton",
+   "series": "Metamorphysics 64x64",
+   "cmd": "python3 piper_pick.py --headless 64 64 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 2.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4096,
+   "profile": false
+  },
+  {
+   "id": "newton_piper_32x32",
+   "benchmark": "piper_pick",
+   "group": "piper_pick headless (1/240 s steps): Metamorphysics vs Newton",
+   "series": "Newton MuJoCo 32x32",
+   "cmd": "python3 newton/example_newton_piper_pick.py --viewer null 32 32 --reach-seconds .5 --grip-seconds .25 --lift-seconds .5 --hold-seconds 1 --hold-rotate 40 --seconds 2.5",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1024,
+   "profile": false,
+   "timeout": 1200
+  },
+  {
+   "id": "sdf_gears_25x25",
+   "benchmark": "sdf_dcd",
+   "group": "SDF gears (10 per stack, 1/60 s frames, 4 collision steps)",
+   "series": "25x25 stacks",
+   "cmd": "python3 sdf_dcd.py --module-dir ../../dashboard/build --scene gears 25 25 --scale 1 --substeps 4 --contact-hertz 60 --steps 300 --headless --device 0",
+   "metric_regex": "gears: \\d+ bodies, (?P<steps>\\d+) frames, (?P<ms_step>[\\d.]+) ms/frame",
+   "envs": 625
+  },
+  {
+   "id": "sdf_gears_50x50",
+   "benchmark": "sdf_dcd",
+   "group": "SDF gears (10 per stack, 1/60 s frames, 4 collision steps)",
+   "series": "50x50 stacks",
+   "cmd": "python3 sdf_dcd.py --module-dir ../../dashboard/build --scene gears 50 50 --scale 1 --substeps 4 --contact-hertz 60 --steps 300 --headless --device 0",
+   "metric_regex": "gears: \\d+ bodies, (?P<steps>\\d+) frames, (?P<ms_step>[\\d.]+) ms/frame",
+   "envs": 2500
+  },
+  {
+   "id": "humanoids_4096",
+   "benchmark": "humanoids_one_world",
+   "group": "humanoids_one_world (one world, 5 ms steps, 4 sub-steps)",
+   "series": "4096 humanoids",
+   "cmd": "python3 humanoids_one_world.py 4096 --headless --steps 200",
+   "metric_regex": "(?P<ms_step>[\\d.]+) ms per step of",
+   "steps": 200,
+   "envs": 4096
+  },
+  {
+   "id": "humanoids_32768",
+   "benchmark": "humanoids_one_world",
+   "group": "humanoids_one_world (one world, 5 ms steps, 4 sub-steps)",
+   "series": "32768 humanoids",
+   "cmd": "python3 humanoids_one_world.py 32768 --headless --steps 200",
+   "metric_regex": "(?P<ms_step>[\\d.]+) ms per step of",
+   "steps": 200,
+   "envs": 32768
+  },
+  {
+   "id": "wuji_4096",
+   "benchmark": "wuji_hand",
+   "group": "wuji_hand (50 Hz RL policy + 200 Hz physics, single CUDA graph)",
+   "series": "4096 hands",
+   "cmd": "python3 wuji_hand.py 4096 --headless --steps 500 --check",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4096,
+   "profile": false
+  },
+  {
+   "id": "wuji_16384",
+   "benchmark": "wuji_hand",
+   "group": "wuji_hand (50 Hz RL policy + 200 Hz physics, single CUDA graph)",
+   "series": "16384 hands",
+   "cmd": "python3 wuji_hand.py 16384 --headless --steps 500 --check",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 16384,
+   "profile": false
+  },
+  {
+   "id": "wuji_32768",
+   "benchmark": "wuji_hand",
+   "group": "wuji_hand (50 Hz RL policy + 200 Hz physics, single CUDA graph)",
+   "series": "32768 hands",
+   "cmd": "python3 wuji_hand.py 32768 --headless --steps 500 --check",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 32768,
+   "profile": false
+  },
+  {
+   "id": "nvidia_dex_1024",
+   "benchmark": "nvidia_dex",
+   "group": "nvidia_dex (60 Hz guarded LSTM policy + 120 Hz physics, randomized 3D peg)",
+   "series": "1024 robots",
+   "cmd": "python3 nvidia_dex.py 1024 --headless --steps 600 --check",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 1024,
+   "profile": false
+  },
+  {
+   "id": "nvidia_dex_4096",
+   "benchmark": "nvidia_dex",
+   "group": "nvidia_dex (60 Hz guarded LSTM policy + 120 Hz physics, randomized 3D peg)",
+   "series": "4096 robots",
+   "cmd": "python3 nvidia_dex.py 4096 --headless --steps 600 --check",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 4096,
+   "profile": false
+  },
+  {
+   "id": "nvidia_dex_8192",
+   "benchmark": "nvidia_dex",
+   "group": "nvidia_dex (60 Hz guarded LSTM policy + 120 Hz physics, randomized 3D peg)",
+   "series": "8192 robots",
+   "cmd": "python3 nvidia_dex.py 8192 --headless --steps 600 --check",
+   "metric_regex": "(?P<steps>\\d+) steps in [\\d.]+ s \\((?P<ms_step>[\\d.]+) ms/step\\)",
+   "envs": 8192,
+   "profile": false
+  }
+ ],
+ "metric_regex": "(?P<steps>\\d+) frames in [\\d.]+ s \\((?P<fps>[\\d.]+) fps\\); step\\+sync (?P<ms_step>[\\d.]+) ms/frame"
+}

@@ -1,0 +1,46 @@
+# PEP 517 packaging for Bullet 4 — Metamorphysics (`import metamorphysics`).
+#
+# Uses mmp_build_backend.py (CMake + Python stdlib, no scikit-build):
+#   pip install -e .                                      # editable install (CUDA + CPU engine + mmp_ppo)
+#   pip install .                                         # wheel install into site-packages
+#   CMAKE_ARGS="-DB4_CPU=ON" pip install -e .             # CPU-only install (no CUDA toolkit required)
+#   CMAKE_ARGS="-DB4_DIR=/path/to/bullet4" pip install .  # explicit Bullet 4 engine checkout
+[build-system]
+requires = ["pybind11>=2.13", "tomli>=1.1; python_version < '3.11'"]
+build-backend = "mmp_build_backend"
+backend-path = ["."]
+
+[project]
+name = "metamorphysics"
+version = "4.0.0a0"
+description = "Python bindings, examples and coding agent workflows for Bullet 4 and Tiny Differentiable Simulator"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "imgui-bundle",
+]
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSES/**/*"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+rl = ["torch", "onnx", "onnxruntime"]
+demos = ["pillow", "pyopengl", "scipy", "trimesh"]
+coop = ["cuda-bindings>=12.9", "mujoco>=3.2"]  # tds_bake.coop
+aruco = ["cuda-core>=1.0", "cuda-bindings>=12.9"]
+dev = ["pytest>=8.0", "pybind11>=2.13", "build>=1.0"]
+
+[project.scripts]
+metamorphysics = "metamorphysics.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bulletphysics/metamorphysics"
+Engine = "https://github.com/bulletphysics/bullet4"
+TDS = "https://github.com/bulletphysics/tiny-differentiable-simulator"
+Paper = "https://arxiv.org/abs/2612.29337"

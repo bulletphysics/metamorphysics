@@ -1,0 +1,1 @@
+See [Compare a prediction with a measurement](metamorphysics_quickstart_guide.md#compare-a-prediction-with-a-measurement) in the Metamorphysics Quickstart Guide for the Piper arm experiments and simulation exercise.

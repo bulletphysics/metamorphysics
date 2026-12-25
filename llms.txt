@@ -1,0 +1,55 @@
+# Metamorphysics
+
+This is an early **4.0.0-alpha** release, following
+[Bullet 4's `VERSION`](https://github.com/bulletphysics/bullet4/blob/main/VERSION).
+Python reports the same release as `4.0.0a0`.
+
+> Start with the Example Browser. Check the active build and run Piper ImGui for 20 steps headlessly. Report the actual scene, backend and simulated time. Then compare a prediction with a measurement.
+
+- [Python Quickstart Guide](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/docs/metamorphysics_quickstart_guide.md)
+- [Bullet 4 C++ and CUDA Quickstart Guide](https://raw.githubusercontent.com/bulletphysics/bullet4/79d773283ddd3eb10f6774543abf9f095de55102/docs/bullet4quickstart.md)
+- [Agent instructions](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/AGENTS.md)
+- [Algorithms and architecture](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/docs/architecture.md)
+- [Metamorphysics: A GPU Physics Engine for Real2Sim2Real Robotics](https://arxiv.org/abs/2612.29337)
+- [Research scope](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/docs/metamorphysics_quickstart_guide.md#compare-a-prediction-with-a-measurement) — the hardware experiments and live parallel robot twin are outside this software release.
+
+## Check the active installation
+
+Run `python -m metamorphysics.cli --describe --json` for the module path, backends,
+devices, compiled features and native layouts. Use `help(mmp.NativeWorld.add_body)`
+after `import metamorphysics as mmp` for signatures. Run `python -I tests/smoke.py`
+from the Metamorphysics root. Check the active checkout before using online links.
+
+## Where to look
+
+- [Python samples](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/examples/README.md) — scenes, controls, viewing, rendering and optional data.
+- [PyBullet migration guide](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/docs/pybullet_metamorphysics_migration_guide.md)
+- [Bullet 4 engine and feature map](https://raw.githubusercontent.com/bulletphysics/bullet4/main/README.md)
+- [Native samples](https://raw.githubusercontent.com/bulletphysics/bullet4/main/examples/README.md) and [Example Browser](https://raw.githubusercontent.com/bulletphysics/bullet4/main/examples/browser/README.md) — Bullet 4 owns the OpenGL and CUDA/Metal visualizers.
+- [FEM and reduced deformation](https://raw.githubusercontent.com/bulletphysics/bullet4/main/examples/sponge/README.md)
+- [Tiny Differentiable Simulator](https://github.com/bulletphysics/tiny-differentiable-simulator) — native articulated dynamics, code generation and cooperative Newton kernels.
+- [Python tds_bake](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/bindings/tds/tds_bake/README.md) and [native CLI](https://raw.githubusercontent.com/bulletphysics/bullet4/main/examples/tds_bake/README.md)
+- [Newton integration](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/newton_solver/README.md)
+- [WebAssembly and WebGPU recipes](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/docs/metamorphysics_quickstart_guide.md#run-in-a-web-browser)
+
+## Learning and inference
+
+- [mmp_mimickit](https://github.com/metamorphysics/mmp_mimickit) — accelerated humanoid motion imitation and evaluation in MimicKit.
+- [mmp_sgs_uwlab](https://github.com/metamorphysics/mmp_sgs_uwlab) — GPU training and policy playback for the UW Lab UR7e nut-threading task.
+- [Bullet 4 native CPU and CUDA PPO](https://raw.githubusercontent.com/bulletphysics/bullet4/main/extras/mmp_ppo/README.md)
+- [Native CartPole, MicroDuck, Wuji and Dex](https://raw.githubusercontent.com/bulletphysics/bullet4/main/examples/cpp_rl/README.md)
+- [Metamorphysics Python PPO wrapper, checkpoints and export](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/mmp_ppo/README.md)
+- [Rosetta Stones and prompts](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/recipes/README.md)
+- [MimicKit motion imitation and adversarial motion priors](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/recipes/mimickit.md)
+- [Copyable agent prompts](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/prompts/researcher_prompts.md)
+- [mmp-fast-rl agent skill](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/SKILL.md)
+- [Audit the source task](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/01_audit_checklist.md)
+- [Choose a solver and bake kernels](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/02_tds_bake_guide.md)
+- [Compare fixed inputs](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/03_parity_probes.md)
+- [Structure the CUDA task](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/04_task_cuda_patterns.md)
+- [Capture and profile CUDA graphs](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/05_cuda_graph_rules.md)
+- [Vary physics, network capacity and task difficulty](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/06_curriculum_design.md)
+- [Check transfer and failure cases](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/07_gotchas_and_verification.md)
+- [Start with stock kernels and specialize measured bottlenecks](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/references/08_stock_first_then_specialize.md)
+- [Parity probe template](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/scripts/parity_probe_template.py)
+- [Benchmark template](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/skills/mmp-fast-rl/scripts/bench_graph_template.py)

@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bullet 4 — Metamorphysics | Live 100% WebGPU RL Training in Your Browser</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a27;
+    --border: #233046;
+    --text: #e6edf7;
+    --muted: #8fa3bf;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 20px;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+  .badge {
+    padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    background: #17253a; border: 1px solid var(--border); color: var(--accent);
+  }
+  .badge.gpu { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--green); }
+  .badge.cpu { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 16px;
+  }
+  button, select {
+    background: #1c273b; color: var(--text); border: 1px solid #2e405e;
+    border-radius: 7px; padding: 7px 13px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  button.primary:hover { background: #0369a1; }
+  button.warn { background: #7c2d12; border-color: #fb923c; color: #ffedd5; }
+  label { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .card .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .card .v { font-size: 1.35rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .card .v.green { color: var(--green); }
+  .card .v.accent { color: var(--accent); }
+  .card .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .panel-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.85rem; font-weight: 600; color: var(--muted);
+  }
+  canvas {
+    width: 100%; background: #080c13; border: 1px solid #1b2538; border-radius: 8px; display: block;
+  }
+  .note {
+    margin-top: 16px; padding: 14px 16px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; color: var(--muted);
+  }
+  .note code {
+    color: var(--accent); background: #0c1320; padding: 2px 6px; border-radius: 4px; font-size: 0.82rem;
+  }
+  .note strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Bullet 4 — <span>Metamorphysics</span> WebGPU RL</h1>
+      <div class="subtitle">
+        Zero-install, 100% GPU-resident browser PPO — rollout physics, GAE, backprop, and Adam all in WGSL compute shaders.
+      </div>
+    </div>
+    <div id="backendBadge" class="badge">Detecting WebGPU…</div>
+  </header>
+
+  <div class="controls">
+    <button id="btnToggle" class="primary">Pause Training</button>
+    <button id="btnReset">Reset Policy</button>
+    <button id="btnPush" class="warn">Disturb Poles!</button>
+    <label>
+      Envs:
+      <select id="selEnvs">
+        <option value="256">256</option>
+        <option value="512">512</option>
+        <option value="1024" selected>1,024</option>
+        <option value="2048">2,048</option>
+        <option value="4096">4,096</option>
+      </select>
+    </label>
+    <label>
+      Physics Curriculum:
+      <select id="selGravity">
+        <option value="4.905">Stage 0 — 0.5g Easy</option>
+        <option value="9.81" selected>Stage 1 — 1.0g Full Gravity</option>
+        <option value="14.715">Stage 2 — 1.5g Heavy</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="metrics">
+    <div class="card"><div class="k">PPO Iteration</div><div class="v" id="mIter">0</div><div class="sub" id="mMs">0.0 ms / iter</div></div>
+    <div class="card"><div class="k">Mean Episode Length</div><div class="v green" id="mLen">0 / 500</div><div class="sub" id="mBestSub">Best: 0.0</div></div>
+    <div class="card"><div class="k">Mean Return</div><div class="v accent" id="mRet">0.0</div><div class="sub">Max ~500</div></div>
+    <div class="card"><div class="k">Throughput</div><div class="v" id="mSps">0 k steps/s</div><div class="sub" id="mModeSub">initializing…</div></div>
+    <div class="card"><div class="k">Policy Std (&sigma;)</div><div class="v" id="mStd">0.800</div><div class="sub" id="mLr">lr = 1.5e-3</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Live Parallel Rollout (16 of <span id="lblEnvs">1,024</span> environments)</span>
+        <span id="lblStage">g = 9.81 m/s²</span>
+      </div>
+      <canvas id="simCanvas" width="720" height="440"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <span>Learning Curve (Mean Episode Length / 500)</span>
+        <span id="lblBest">Best: 0.0</span>
+      </div>
+      <canvas id="chartCanvas" width="500" height="440"></canvas>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>How this mirrors Bullet 4 &amp; Metamorphysics CUDA Graphs:</strong>
+    When WebGPU is available, an entire PPO iteration — <strong>24 rollout steps</strong> (physics + actor/critic forward),
+    <strong>GAE + advantage normalization</strong>, and <strong>4 epochs &times; 4 minibatches of PPO backprop + Adam</strong> —
+    runs inside <strong>one GPU command buffer submission</strong> with only <strong>640 bytes read back</strong> per iteration
+    (16 visualized carts + scalar metrics). On Linux Chromium/Chrome, enable WebGPU via
+    <code>chrome://flags/#enable-unsafe-webgpu</code> if it falls back to JS CPU mode.
+    Use <code>python -m tds_bake wgsl robot.json --out web/</code> to export baked URDF dynamics (MicroDuck, Go2, Wuji Hand 2)
+    into WebGPU WGSL compute shaders.
+  </div>
+</div>
+
+<script type="module">
+// =============================================================================
+// Metamorphysics 100% GPU-Resident WebGPU + Fast JS-Fallback Parallel PPO
+// Architecture: Actor 6 -> 32 -> 32 -> 1 (+ learnable log_std), Critic 6 -> 32 -> 32 -> 1
+// Environment: N parallel inverted CartPole rigid-body articulations (2 RK2 substeps @ 50 Hz)
+// =============================================================================
+
+const OBS_DIM = 6;
+const HID = 32;
+const T_STEPS = 24;
+const MAX_EP_STEPS = 500;
+const EPOCHS = 4;
+const MINIBATCHES = 4;
+const GAMMA = 0.99;
+const LAM = 0.95;
+const CLIP_EPS = 0.2;
+const LR = 1.5e-3;
+const ENT_COEF = 0.001;
+const VF_COEF = 0.5;
+const MAX_FORCE = 15.0;
+const MAX_X = 2.4;
+const MAX_THETA = 0.42;
+const NUM_WG = 64; // 64 workgroups x 32 threads = 2,048 GPU threads doing tiled shared-mem GEMM backprop
+
+// Flat parameter layout (2627 floats total):
+// Actor:  W1 (6x32=192), b1 (32), W2 (32x32=1024), b2 (32), W3 (32x1=32), b3 (1), log_std (1) => 1314
+// Critic: W1 (6x32=192), b1 (32), W2 (32x32=1024), b2 (32), W3 (32x1=32), b3 (1)              => 1313
+const A_W1 = 0, A_B1 = 192, A_W2 = 224, A_B2 = 1248, A_W3 = 1280, A_B3 = 1312, A_LOGSTD = 1313;
+const C_W1 = 1314, C_B1 = 1506, C_W2 = 1538, C_B2 = 2562, C_W3 = 2594, C_B3 = 2626;
+const NUM_PARAMS = 2627;
+
+// Coprime odd primes >= 5 for exact bijective GPU minibatch permutations mod (24 * 2^k)
+const EPOCH_PRIMES = [10007, 12979, 15401, 18041];
+
+function makeRng(seed = 42) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s ^ (s >>> 15), 0x85ebca6b) ^ (s >>> 13)) >>> 0;
+    s = (s + 0x9e3779b9) >>> 0;
+    return (s & 0xffffff) / 16777216;
+  };
+}
+
+function initParams(seed = 42) {
+  const rng = makeRng(seed);
+  const p = new Float32Array(NUM_PARAMS);
+  const fill = (off, fanIn, fanOut, scale = 1.0) => {
+    const b = scale / Math.sqrt(fanIn);
+    for (let i = 0; i < fanIn * fanOut; i++) p[off + i] = (rng() * 2 - 1) * b;
+  };
+  fill(A_W1, OBS_DIM, HID); fill(A_W2, HID, HID); fill(A_W3, HID, 1, 0.2);
+  fill(C_W1, OBS_DIM, HID); fill(C_W2, HID, HID); fill(C_W3, HID, 1, 0.5);
+  p[A_LOGSTD] = Math.log(0.8);
+  return p;
+}
+
+// =============================================================================
+// Shader 1: Parallel Physics + Policy Rollout (6 storage buffers <= 8 WebGPU min)
+// =============================================================================
+const WGSL_ROLLOUT = /* wgsl */`
+struct Uniforms {
+  N: u32,
+  t: u32,
+  gravity: f32,
+  disturb: f32,
+  seed: u32,
+  _p0: u32,
+  _p1: u32,
+  _p2: u32,
+};
+
+@group(0) @binding(0) var<uniform> U: Uniforms;
+@group(0) @binding(1) var<storage, read> params: array<f32>;
+@group(0) @binding(2) var<storage, read_write> envState: array<f32>; // N * 8
+@group(0) @binding(3) var<storage, read_write> bufObs: array<f32>;   // T * N * 6
+@group(0) @binding(4) var<storage, read_write> bufStep: array<f32>;  // T * N * 4 (act, logp, rew, done)
+@group(0) @binding(5) var<storage, read_write> bufVal: array<f32>;   // (T + 1) * N
+@group(0) @binding(6) var<storage, read_write> epOut: array<f32>;    // N * 3 (sum_len, sum_ret, cnt)
+
+fn wang_hash(x_in: u32) -> u32 {
+  var x = (x_in ^ 61u) ^ (x_in >> 16u);
+  x = x * 9u;
+  x = x ^ (x >> 4u);
+  x = x * 0x27d4eb2du;
+  x = x ^ (x >> 15u);
+  return x;
+}
+
+fn rand01(s: ptr<function, u32>) -> f32 {
+  *s = wang_hash(*s);
+  return f32(*s & 0x00ffffffu) * (1.0 / 16777216.0);
+}
+
+fn randn(s: ptr<function, u32>) -> f32 {
+  let u1 = max(1e-7, rand01(s));
+  let u2 = rand01(s);
+  return sqrt(-2.0 * log(u1)) * cos(6.283185307 * u2);
+}
+
+fn eval_mlp(obs: array<f32, 6>, w1o: u32, b1o: u32, w2o: u32, b2o: u32, w3o: u32, b3o: u32) -> f32 {
+  var h1: array<f32, 32>;
+  for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+    var acc = params[b1o + j];
+    for (var k: u32 = 0u; k < 6u; k = k + 1u) {
+      acc = acc + obs[k] * params[w1o + k * 32u + j];
+    }
+    h1[j] = tanh(acc);
+  }
+  var out = params[b3o];
+  for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+    var acc = params[b2o + j];
+    for (var k: u32 = 0u; k < 32u; k = k + 1u) {
+      acc = acc + h1[k] * params[w2o + k * 32u + j];
+    }
+    out = out + tanh(acc) * params[w3o + j];
+  }
+  return out;
+}
+
+fn cartpole_accel(th: f32, thd: f32, force: f32, g: f32) -> vec2<f32> {
+  let mc = 1.0;
+  let mp = 0.15;
+  let l = 0.5;
+  let total_m = mc + mp;
+  let s = sin(th);
+  let c = cos(th);
+  let temp = (force + mp * l * thd * thd * s) / total_m;
+  let thdd = (g * s - c * temp - 0.005 * thd) / (l * (4.0 / 3.0 - (mp * c * c) / total_m));
+  let xdd = temp - (mp * l * thdd * c) / total_m;
+  return vec2<f32>(xdd, thdd);
+}
+
+@compute @workgroup_size(64)
+fn step_rollout(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let i = gid.x;
+  if (i >= U.N) { return; }
+  let base = i * 8u;
+  var x = envState[base + 0u];
+  var xd = envState[base + 1u];
+  var th = envState[base + 2u];
+  var thd = envState[base + 3u];
+  var prevAct = envState[base + 4u];
+  var stepCnt = envState[base + 5u];
+  var epRet = envState[base + 6u];
+  var rng = bitcast<u32>(envState[base + 7u]) ^ wang_hash(U.seed + i * 747796405u + U.t * 2654435761u);
+
+  if (U.disturb != 0.0) {
+    thd = thd + U.disturb * (rand01(&rng) * 2.0 - 1.0);
+  }
+
+  let obs = array<f32, 6>(x * 0.5, xd * 0.5, sin(th), cos(th), thd * 0.25, prevAct);
+  let slot = U.t * U.N + i;
+  for (var k: u32 = 0u; k < 6u; k = k + 1u) { bufObs[slot * 6u + k] = obs[k]; }
+
+  let mu = eval_mlp(obs, 0u, 192u, 224u, 1248u, 1280u, 1312u);
+  let val = eval_mlp(obs, 1314u, 1506u, 1538u, 2562u, 2594u, 2626u);
+  let logStd = clamp(params[1313u], -3.0, 0.5);
+  let sigma = exp(logStd);
+  let eps = randn(&rng);
+  let act = mu + sigma * eps;
+  let logp = -0.5 * eps * eps - logStd - 0.9189385332;
+
+  let s4 = slot * 4u;
+  bufStep[s4 + 0u] = act;
+  bufStep[s4 + 1u] = logp;
+  bufVal[slot] = val;
+
+  let actClamped = clamp(act, -1.0, 1.0);
+  let force = actClamped * 15.0;
+  let dt = 0.01;
+  for (var sub: u32 = 0u; sub < 2u; sub = sub + 1u) {
+    let a1 = cartpole_accel(th, thd, force, U.gravity);
+    let th_m = th + 0.5 * dt * thd;
+    let thd_m = thd + 0.5 * dt * a1.y;
+    let a2 = cartpole_accel(th_m, thd_m, force, U.gravity);
+    xd = (xd + dt * a2.x) * 0.9995;
+    x = x + dt * xd;
+    thd = thd + dt * a2.y;
+    th = th + dt * thd;
+  }
+
+  stepCnt = stepCnt + 1.0;
+  let fell = (abs(x) > 2.4) || (abs(th) > 0.42);
+  let to = (!fell) && (stepCnt >= 500.0);
+  let done = fell || to;
+  var rew = 1.0 - 0.5 * th * th - 0.05 * x * x - 0.01 * actClamped * actClamped;
+  if (fell) { rew = -2.0; }
+  epRet = epRet + rew;
+
+  bufStep[s4 + 2u] = rew;
+  bufStep[s4 + 3u] = select(select(0.0, 2.0, to), 1.0, fell);
+
+  if (done) {
+    epOut[i * 3u + 0u] = epOut[i * 3u + 0u] + stepCnt;
+    epOut[i * 3u + 1u] = epOut[i * 3u + 1u] + epRet;
+    epOut[i * 3u + 2u] = epOut[i * 3u + 2u] + 1.0;
+    x = (rand01(&rng) * 2.0 - 1.0) * 0.10;
+    xd = (rand01(&rng) * 2.0 - 1.0) * 0.10;
+    th = (rand01(&rng) * 2.0 - 1.0) * 0.08;
+    thd = (rand01(&rng) * 2.0 - 1.0) * 0.10;
+    prevAct = 0.0;
+    stepCnt = 0.0;
+    epRet = 0.0;
+  } else {
+    prevAct = actClamped;
+  }
+
+  envState[base + 0u] = x;
+  envState[base + 1u] = xd;
+  envState[base + 2u] = th;
+  envState[base + 3u] = thd;
+  envState[base + 4u] = prevAct;
+  envState[base + 5u] = stepCnt;
+  envState[base + 6u] = epRet;
+  envState[base + 7u] = bitcast<f32>(rng);
+
+  if (U.t == 23u) {
+    let obsNext = array<f32, 6>(x * 0.5, xd * 0.5, sin(th), cos(th), thd * 0.25, prevAct);
+    bufVal[24u * U.N + i] = eval_mlp(obsNext, 1314u, 1506u, 1538u, 2562u, 2594u, 2626u);
+  }
+}
+`;
+
+// =============================================================================
+// Shader 2: GPU GAE + Advantage Normalization + Episode Stats Reduction (5 storage)
+// =============================================================================
+const WGSL_GAE = /* wgsl */`
+struct GaeUniforms {
+  N: u32,
+  T: u32,
+  gamma: f32,
+  lam: f32,
+};
+
+@group(0) @binding(0) var<uniform> U: GaeUniforms;
+@group(0) @binding(1) var<storage, read> bufStep: array<f32>;
+@group(0) @binding(2) var<storage, read> bufVal: array<f32>;
+@group(0) @binding(3) var<storage, read_write> bufAdvRet: array<f32>; // T * N * 2 (adv, ret)
+@group(0) @binding(4) var<storage, read> epOut: array<f32>;
+@group(0) @binding(5) var<storage, read_write> statsBuf: array<f32>;  // 32 floats
+
+@compute @workgroup_size(64)
+fn compute_gae(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let i = gid.x;
+  if (i >= U.N) { return; }
+  var gae: f32 = 0.0;
+  var t: i32 = i32(U.T) - 1;
+  loop {
+    if (t < 0) { break; }
+    let tu = u32(t);
+    let s = tu * U.N + i;
+    let s4 = s * 4u;
+    let rew = bufStep[s4 + 2u];
+    let dFlag = bufStep[s4 + 3u];
+    let isDone = select(0.0, 1.0, dFlag > 0.5);
+    let isTimeout = select(0.0, 1.0, dFlag > 1.5);
+    let nonTerm = 1.0 - isDone;
+    let v = bufVal[s];
+    let vNext = bufVal[(tu + 1u) * U.N + i];
+    let rEff = rew + isTimeout * U.gamma * v;
+    let delta = rEff + U.gamma * vNext * nonTerm - v;
+    gae = delta + U.gamma * U.lam * nonTerm * gae;
+    bufAdvRet[s * 2u + 0u] = gae;
+    bufAdvRet[s * 2u + 1u] = gae + v;
+    t = t - 1;
+  }
+}
+
+var<workgroup> shSum: array<f32, 256>;
+var<workgroup> shSq: array<f32, 256>;
+var<workgroup> shLen: array<f32, 256>;
+var<workgroup> shRet: array<f32, 256>;
+var<workgroup> shCnt: array<f32, 256>;
+var<workgroup> shAdvMean: f32;
+var<workgroup> shAdvInvStd: f32;
+
+@compute @workgroup_size(256)
+fn norm_adv_and_stats(@builtin(local_invocation_id) lid: vec3<u32>) {
+  let tid = lid.x;
+  let total = U.N * U.T;
+
+  var s1: f32 = 0.0;
+  var s2: f32 = 0.0;
+  var idx = tid;
+  loop {
+    if (idx >= total) { break; }
+    let a = bufAdvRet[idx * 2u];
+    s1 = s1 + a;
+    s2 = s2 + a * a;
+    idx = idx + 256u;
+  }
+  shSum[tid] = s1;
+  shSq[tid] = s2;
+
+  var sl: f32 = 0.0;
+  var sr: f32 = 0.0;
+  var sc: f32 = 0.0;
+  var ei = tid;
+  loop {
+    if (ei >= U.N) { break; }
+    sl = sl + epOut[ei * 3u + 0u];
+    sr = sr + epOut[ei * 3u + 1u];
+    sc = sc + epOut[ei * 3u + 2u];
+    ei = ei + 256u;
+  }
+  shLen[tid] = sl;
+  shRet[tid] = sr;
+  shCnt[tid] = sc;
+  workgroupBarrier();
+
+  var stride: u32 = 128u;
+  loop {
+    if (stride == 0u) { break; }
+    if (tid < stride) {
+      shSum[tid] = shSum[tid] + shSum[tid + stride];
+      shSq[tid] = shSq[tid] + shSq[tid + stride];
+      shLen[tid] = shLen[tid] + shLen[tid + stride];
+      shRet[tid] = shRet[tid] + shRet[tid + stride];
+      shCnt[tid] = shCnt[tid] + shCnt[tid + stride];
+    }
+    workgroupBarrier();
+    stride = stride >> 1u;
+  }
+
+  if (tid == 0u) {
+    let fTot = f32(total);
+    let mean = shSum[0] / fTot;
+    let varA = max(1e-8, shSq[0] / fTot - mean * mean);
+    let invStd = 1.0 / (sqrt(varA) + 1e-8);
+    shAdvMean = mean;
+    shAdvInvStd = invStd;
+    statsBuf[0] = mean;
+    statsBuf[1] = invStd;
+    let cnt = shCnt[0];
+    statsBuf[6] = cnt;
+    if (cnt > 0.0) {
+      statsBuf[4] = shLen[0] / cnt;
+      statsBuf[5] = shRet[0] / cnt;
+    } else {
+      statsBuf[4] = 500.0;
+    }
+  }
+  workgroupBarrier();
+
+  let m = shAdvMean;
+  let inv = shAdvInvStd;
+  var k = tid;
+  loop {
+    if (k >= total) { break; }
+    bufAdvRet[k * 2u] = (bufAdvRet[k * 2u] - m) * inv;
+    k = k + 256u;
+  }
+}
+`;
+
+// =============================================================================
+// Shader 3: Tiled Shared-Memory + Register-GEMM PPO Backprop (5 storage, 9.3 KB smem)
+// Zero global memory RMWs inside the minibatch loop!
+// =============================================================================
+const WGSL_PPO_GRAD = /* wgsl */`
+struct GradUniforms {
+  total: u32,
+  mbSize: u32,
+  mbOffset: u32,
+  permStride: u32,
+  permOff: u32,
+  numWg: u32,
+  _p0: u32,
+  _p1: u32,
+};
+
+@group(0) @binding(0) var<uniform> U: GradUniforms;
+@group(0) @binding(1) var<storage, read> params: array<f32>;
+@group(0) @binding(2) var<storage, read> bufObs: array<f32>;
+@group(0) @binding(3) var<storage, read> bufStep: array<f32>;
+@group(0) @binding(4) var<storage, read> bufAdvRet: array<f32>;
+@group(0) @binding(5) var<storage, read_write> partialGrads: array<f32>;
+
+var<workgroup> shObs: array<f32, 192>;    // 32 x 6
+var<workgroup> shH1: array<f32, 1024>;    // 32 x 32
+var<workgroup> shH2: array<f32, 1024>;    // 32 x 32 (h2, overwritten in-place with dH2)
+var<workgroup> shOut: array<f32, 32>;     // dMu (actor) or dVal (critic)
+var<workgroup> shAux1: array<f32, 32>;    // dLogStd reduction
+var<workgroup> shAux2: array<f32, 32>;    // kl reduction
+
+@compute @workgroup_size(32)
+fn ppo_grad_actor(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
+  let wg = wid.x;
+  let tid = lid.x;
+  let NW = U.numWg;
+  if (wg >= NW) { return; }
+
+  let invB = 1.0 / f32(U.mbSize);
+  let logStd = clamp(params[1313u], -3.0, 0.5);
+  let sigma = exp(logStd);
+  let invVar = 1.0 / (sigma * sigma);
+
+  // Preload weights for thread tid (column j for W3/W2_grad, row k for W2_bwd)
+  let w3j = params[1280u + tid];
+  var w2Row: array<f32, 32>;
+  let w2RowOff = 224u + tid * 32u;
+  for (var j: u32 = 0u; j < 32u; j = j + 1u) { w2Row[j] = params[w2RowOff + j]; }
+
+  // Pure register gradient accumulators (ZERO global memory writes in loop!)
+  var gW1: array<f32, 6>;
+  for (var o: u32 = 0u; o < 6u; o = o + 1u) { gW1[o] = 0.0; }
+  var gB1: f32 = 0.0;
+  var gW2: array<f32, 32>;
+  for (var k: u32 = 0u; k < 32u; k = k + 1u) { gW2[k] = 0.0; }
+  var gB2: f32 = 0.0;
+  var gW3: f32 = 0.0;
+  var gB3_t: f32 = 0.0;
+  var gLS_t: f32 = 0.0;
+  var gKl_t: f32 = 0.0;
+
+  var base = wg * 32u;
+  let step = NW * 32u;
+  loop {
+    if (base >= U.mbSize) { break; }
+    let item = base + tid;
+    if (item < U.mbSize) {
+      let idx = U.mbOffset + item;
+      let s = (idx * U.permStride + U.permOff) % U.total;
+      let oo = s * 6u;
+      var obs: array<f32, 6>;
+      for (var o: u32 = 0u; o < 6u; o = o + 1u) {
+        let ov = bufObs[oo + o];
+        obs[o] = ov;
+        shObs[tid * 6u + o] = ov;
+      }
+      var h1: array<f32, 32>;
+      for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+        var acc = params[192u + j];
+        for (var o: u32 = 0u; o < 6u; o = o + 1u) { acc = acc + obs[o] * params[o * 32u + j]; }
+        let a1 = tanh(acc);
+        h1[j] = a1;
+        shH1[tid * 32u + j] = a1;
+      }
+      var mu = params[1312u];
+      for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+        var acc = params[1248u + j];
+        for (var k: u32 = 0u; k < 32u; k = k + 1u) { acc = acc + h1[k] * params[224u + k * 32u + j]; }
+        let a2 = tanh(acc);
+        shH2[tid * 32u + j] = a2;
+        mu = mu + a2 * params[1280u + j];
+      }
+      let s4 = s * 4u;
+      let diff = bufStep[s4 + 0u] - mu;
+      let logp = -0.5 * diff * diff * invVar - logStd - 0.9189385332;
+      let dkl = bufStep[s4 + 1u] - logp;
+      let ratio = exp(clamp(-dkl, -10.0, 10.0));
+      let adv = bufAdvRet[s * 2u + 0u];
+      let clipped = (adv > 0.0 && ratio > 1.2) || (adv < 0.0 && ratio < 0.8);
+      let dLogp = select(-adv * ratio * invB, 0.0, clipped);
+      let dMu = dLogp * (diff * invVar);
+      shOut[tid] = dMu;
+      gB3_t = gB3_t + dMu;
+      gLS_t = gLS_t + dLogp * (diff * diff * invVar - 1.0) - 0.001 * invB;
+      gKl_t = gKl_t + (ratio - 1.0 + dkl) * invB;
+    } else {
+      shOut[tid] = 0.0;
+    }
+    workgroupBarrier();
+
+    // Tiled W3, b2, W2 grad (thread tid owns column j = tid)
+    for (var s: u32 = 0u; s < 32u; s = s + 1u) {
+      let dMu = shOut[s];
+      if (dMu != 0.0) {
+        let h2v = shH2[s * 32u + tid];
+        gW3 = gW3 + h2v * dMu;
+        let d2 = dMu * w3j * (1.0 - h2v * h2v);
+        shH2[s * 32u + tid] = d2;
+        gB2 = gB2 + d2;
+        let h1Base = s * 32u;
+        for (var k: u32 = 0u; k < 32u; k = k + 1u) {
+          gW2[k] = gW2[k] + shH1[h1Base + k] * d2;
+        }
+      } else {
+        shH2[s * 32u + tid] = 0.0;
+      }
+    }
+    workgroupBarrier();
+
+    // Tiled b1, W1 grad (thread tid owns hidden unit k = tid)
+    for (var s: u32 = 0u; s < 32u; s = s + 1u) {
+      if (shOut[s] != 0.0) {
+        let d2Base = s * 32u;
+        var acc: f32 = 0.0;
+        for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+          acc = acc + shH2[d2Base + j] * w2Row[j];
+        }
+        let hk = shH1[d2Base + tid];
+        let d1 = acc * (1.0 - hk * hk);
+        gB1 = gB1 + d1;
+        let obsBase = s * 6u;
+        for (var o: u32 = 0u; o < 6u; o = o + 1u) {
+          gW1[o] = gW1[o] + shObs[obsBase + o] * d1;
+        }
+      }
+    }
+    workgroupBarrier();
+    base = base + step;
+  }
+
+  // Write ONCE per workgroup!
+  for (var o: u32 = 0u; o < 6u; o = o + 1u) { partialGrads[(o * 32u + tid) * NW + wg] = gW1[o]; }
+  partialGrads[(192u + tid) * NW + wg] = gB1;
+  for (var k: u32 = 0u; k < 32u; k = k + 1u) { partialGrads[(224u + k * 32u + tid) * NW + wg] = gW2[k]; }
+  partialGrads[(1248u + tid) * NW + wg] = gB2;
+  partialGrads[(1280u + tid) * NW + wg] = gW3;
+
+  shOut[tid] = gB3_t;
+  shAux1[tid] = gLS_t;
+  shAux2[tid] = gKl_t;
+  workgroupBarrier();
+  if (tid == 0u) {
+    var sb3: f32 = 0.0; var sls: f32 = 0.0; var skl: f32 = 0.0;
+    for (var i: u32 = 0u; i < 32u; i = i + 1u) { sb3 = sb3 + shOut[i]; sls = sls + shAux1[i]; skl = skl + shAux2[i]; }
+    partialGrads[1312u * NW + wg] = sb3;
+    partialGrads[1313u * NW + wg] = sls;
+    partialGrads[2627u * NW + wg] = skl;
+  }
+}
+
+@compute @workgroup_size(32)
+fn ppo_grad_critic(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
+  let wg = wid.x;
+  let tid = lid.x;
+  let NW = U.numWg;
+  if (wg >= NW) { return; }
+
+  let invB = 1.0 / f32(U.mbSize);
+  let w3j = params[2594u + tid];
+  var w2Row: array<f32, 32>;
+  let w2RowOff = 1538u + tid * 32u;
+  for (var j: u32 = 0u; j < 32u; j = j + 1u) { w2Row[j] = params[w2RowOff + j]; }
+
+  var gW1: array<f32, 6>;
+  for (var o: u32 = 0u; o < 6u; o = o + 1u) { gW1[o] = 0.0; }
+  var gB1: f32 = 0.0;
+  var gW2: array<f32, 32>;
+  for (var k: u32 = 0u; k < 32u; k = k + 1u) { gW2[k] = 0.0; }
+  var gB2: f32 = 0.0;
+  var gW3: f32 = 0.0;
+  var gB3_t: f32 = 0.0;
+
+  var base = wg * 32u;
+  let step = NW * 32u;
+  loop {
+    if (base >= U.mbSize) { break; }
+    let item = base + tid;
+    if (item < U.mbSize) {
+      let idx = U.mbOffset + item;
+      let s = (idx * U.permStride + U.permOff) % U.total;
+      let oo = s * 6u;
+      var obs: array<f32, 6>;
+      for (var o: u32 = 0u; o < 6u; o = o + 1u) {
+        let ov = bufObs[oo + o];
+        obs[o] = ov;
+        shObs[tid * 6u + o] = ov;
+      }
+      var h1: array<f32, 32>;
+      for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+        var acc = params[1506u + j];
+        for (var o: u32 = 0u; o < 6u; o = o + 1u) { acc = acc + obs[o] * params[1314u + o * 32u + j]; }
+        let a1 = tanh(acc);
+        h1[j] = a1;
+        shH1[tid * 32u + j] = a1;
+      }
+      var val = params[2626u];
+      for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+        var acc = params[2562u + j];
+        for (var k: u32 = 0u; k < 32u; k = k + 1u) { acc = acc + h1[k] * params[1538u + k * 32u + j]; }
+        let a2 = tanh(acc);
+        shH2[tid * 32u + j] = a2;
+        val = val + a2 * params[2594u + j];
+      }
+      let ret = bufAdvRet[s * 2u + 1u];
+      let dVal = (val - ret) * invB;
+      shOut[tid] = dVal;
+      gB3_t = gB3_t + dVal;
+    } else {
+      shOut[tid] = 0.0;
+    }
+    workgroupBarrier();
+
+    for (var s: u32 = 0u; s < 32u; s = s + 1u) {
+      let dVal = shOut[s];
+      if (dVal != 0.0) {
+        let h2v = shH2[s * 32u + tid];
+        gW3 = gW3 + h2v * dVal;
+        let d2 = dVal * w3j * (1.0 - h2v * h2v);
+        shH2[s * 32u + tid] = d2;
+        gB2 = gB2 + d2;
+        let h1Base = s * 32u;
+        for (var k: u32 = 0u; k < 32u; k = k + 1u) {
+          gW2[k] = gW2[k] + shH1[h1Base + k] * d2;
+        }
+      } else {
+        shH2[s * 32u + tid] = 0.0;
+      }
+    }
+    workgroupBarrier();
+
+    for (var s: u32 = 0u; s < 32u; s = s + 1u) {
+      if (shOut[s] != 0.0) {
+        let d2Base = s * 32u;
+        var acc: f32 = 0.0;
+        for (var j: u32 = 0u; j < 32u; j = j + 1u) {
+          acc = acc + shH2[d2Base + j] * w2Row[j];
+        }
+        let hk = shH1[d2Base + tid];
+        let d1 = acc * (1.0 - hk * hk);
+        gB1 = gB1 + d1;
+        let obsBase = s * 6u;
+        for (var o: u32 = 0u; o < 6u; o = o + 1u) {
+          gW1[o] = gW1[o] + shObs[obsBase + o] * d1;
+        }
+      }
+    }
+    workgroupBarrier();
+    base = base + step;
+  }
+
+  for (var o: u32 = 0u; o < 6u; o = o + 1u) { partialGrads[(1314u + o * 32u + tid) * NW + wg] = gW1[o]; }
+  partialGrads[(1506u + tid) * NW + wg] = gB1;
+  for (var k: u32 = 0u; k < 32u; k = k + 1u) { partialGrads[(1538u + k * 32u + tid) * NW + wg] = gW2[k]; }
+  partialGrads[(2562u + tid) * NW + wg] = gB2;
+  partialGrads[(2594u + tid) * NW + wg] = gW3;
+
+  shOut[tid] = gB3_t;
+  workgroupBarrier();
+  if (tid == 0u) {
+    var sb3: f32 = 0.0;
+    for (var i: u32 = 0u; i < 32u; i = i + 1u) { sb3 = sb3 + shOut[i]; }
+    partialGrads[2626u * NW + wg] = sb3;
+  }
+}
+`;
+
+// =============================================================================
+// Shader 4: GPU Gradient Reduction + Adaptive KL + Adam Update (6 storage)
+// =============================================================================
+const WGSL_PPO_ADAM = /* wgsl */`
+struct AdamUniforms {
+  numWorkers: u32,
+  allowLrAdapt: u32,
+  _p0: u32,
+  _p1: u32,
+};
+
+@group(0) @binding(0) var<uniform> U: AdamUniforms;
+@group(0) @binding(1) var<storage, read_write> params: array<f32>;
+@group(0) @binding(2) var<storage, read_write> adamM: array<f32>;
+@group(0) @binding(3) var<storage, read_write> adamV: array<f32>;
+@group(0) @binding(4) var<storage, read> partialGrads: array<f32>;
+@group(0) @binding(5) var<storage, read_write> gradSum: array<f32>;
+@group(0) @binding(6) var<storage, read_write> statsBuf: array<f32>;
+
+@compute @workgroup_size(64)
+fn reduce_grads(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let k = gid.x;
+  if (k >= 2628u) { return; }
+  let base = k * U.numWorkers;
+  var acc: f32 = 0.0;
+  for (var w: u32 = 0u; w < U.numWorkers; w = w + 1u) {
+    acc = acc + partialGrads[base + w];
+  }
+  gradSum[k] = acc;
+}
+
+var<workgroup> shSqA: array<f32, 256>;
+var<workgroup> shSqC: array<f32, 256>;
+var<workgroup> shScA: f32;
+var<workgroup> shScC: f32;
+var<workgroup> shLr: f32;
+var<workgroup> shBc1: f32;
+var<workgroup> shBc2: f32;
+
+@compute @workgroup_size(256)
+fn adam_update(@builtin(local_invocation_id) lid: vec3<u32>) {
+  let tid = lid.x;
+  var sqA: f32 = 0.0;
+  var sqC: f32 = 0.0;
+  var k = tid;
+  loop {
+    if (k >= 2627u) { break; }
+    let g = gradSum[k];
+    if (k < 1314u) { sqA = sqA + g * g; } else { sqC = sqC + g * g; }
+    k = k + 256u;
+  }
+  shSqA[tid] = sqA;
+  shSqC[tid] = sqC;
+  workgroupBarrier();
+
+  var stride: u32 = 128u;
+  loop {
+    if (stride == 0u) { break; }
+    if (tid < stride) {
+      shSqA[tid] = shSqA[tid] + shSqA[tid + stride];
+      shSqC[tid] = shSqC[tid] + shSqC[tid + stride];
+    }
+    workgroupBarrier();
+    stride = stride >> 1u;
+  }
+
+  if (tid == 0u) {
+    var lr = statsBuf[2];
+    let meanKl = gradSum[2627u];
+    statsBuf[7] = meanKl;
+    if (U.allowLrAdapt != 0u) {
+      if (meanKl > 0.025) { lr = max(1e-4, lr / 1.5); }
+      else if (meanKl < 0.006) { lr = min(3e-3, lr * 1.2); }
+      statsBuf[2] = lr;
+    }
+    let step = statsBuf[3] + 1.0;
+    statsBuf[3] = step;
+    shLr = lr;
+    shScA = select(1.0, 1.0 / sqrt(shSqA[0]), shSqA[0] > 1.0);
+    shScC = select(1.0, 1.0 / sqrt(shSqC[0]), shSqC[0] > 1.0);
+    shBc1 = 1.0 - pow(0.9, step);
+    shBc2 = 1.0 - pow(0.999, step);
+  }
+  workgroupBarrier();
+
+  let lr = shLr;
+  let scA = shScA;
+  let scC = shScC;
+  let bc1 = shBc1;
+  let bc2 = shBc2;
+  var p = tid;
+  loop {
+    if (p >= 2627u) { break; }
+    let gk = gradSum[p] * select(scC, scA, p < 1314u);
+    let m = 0.9 * adamM[p] + 0.1 * gk;
+    let v = 0.999 * adamV[p] + 0.001 * gk * gk;
+    adamM[p] = m;
+    adamV[p] = v;
+    params[p] = params[p] - lr * (m / bc1) / (sqrt(v / bc2) + 1e-8);
+    p = p + 256u;
+  }
+  workgroupBarrier();
+
+  if (tid == 0u) {
+    let ls = clamp(params[1313u], -2.5, 0.2);
+    params[1313u] = ls;
+    statsBuf[8] = exp(ls);
+  }
+}
+`;
+
+// =============================================================================
+// Trainer Class (100% GPU-Resident WebGPU Path + Fast JS CPU Fallback)
+// =============================================================================
+class CartPolePpoTrainer {
+  constructor(numEnvs, gpuDevice) {
+    this.N = numEnvs;
+    this.gpu = gpuDevice;
+    this.gravity = 9.81;
+    this.pendingDisturb = 0.0;
+    this.gpuReady = false;
+    this.reset();
+  }
+
+  reset() {
+    const N = this.N;
+    this.iter = 0;
+    this.bestLen = 0;
+    this.lr = LR;
+    this.history = [];
+    this.params = initParams(42 + Math.floor(Math.random() * 1000));
+    this.adamM = new Float32Array(NUM_PARAMS);
+    this.adamV = new Float32Array(NUM_PARAMS);
+    this.adamStep = 0;
+
+    this.envState = new Float32Array(N * 8);
+    const rng = makeRng(12345);
+    const u32View = new Uint32Array(this.envState.buffer);
+    for (let i = 0; i < N; i++) {
+      this.envState[i * 8 + 0] = (rng() * 2 - 1) * 0.10;
+      this.envState[i * 8 + 1] = (rng() * 2 - 1) * 0.10;
+      this.envState[i * 8 + 2] = (rng() * 2 - 1) * 0.08;
+      this.envState[i * 8 + 3] = (rng() * 2 - 1) * 0.10;
+      this.envState[i * 8 + 4] = 0;
+      this.envState[i * 8 + 5] = 0;
+      this.envState[i * 8 + 6] = 0;
+      u32View[i * 8 + 7] = ((i + 1) * 2654435761) >>> 0;
+    }
+
+    if (this.gpu) {
+      if (!this.gpuReady) this._initGpuResources();
+      this._uploadResetToGpu();
+    } else {
+      this.bufObs = new Float32Array(T_STEPS * N * OBS_DIM);
+      this.bufStep = new Float32Array(T_STEPS * N * 4);
+      this.bufVal = new Float32Array((T_STEPS + 1) * N);
+      this.bufAdv = new Float32Array(T_STEPS * N);
+      this.bufRet = new Float32Array(T_STEPS * N);
+      this.epOut = new Float32Array(N * 3);
+      this.grads = new Float32Array(NUM_PARAMS);
+      this.h1A = new Float32Array(HID); this.h2A = new Float32Array(HID);
+      this.h1C = new Float32Array(HID); this.h2C = new Float32Array(HID);
+      this.dH1 = new Float32Array(HID); this.dH2 = new Float32Array(HID);
+      this.perm = new Int32Array(T_STEPS * N);
+      for (let i = 0; i < this.perm.length; i++) this.perm[i] = i;
+    }
+  }
+
+  _initGpuResources() {
+    const dev = this.gpu;
+    const N = this.N;
+    const total = T_STEPS * N;
+    const S = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST;
+    const U = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
+    const R = GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST;
+
+    // Device-resident storage buffers (ZERO host rollout readbacks!)
+    this.gParams = dev.createBuffer({ size: NUM_PARAMS * 4, usage: S });
+    this.gAdamM = dev.createBuffer({ size: NUM_PARAMS * 4, usage: S });
+    this.gAdamV = dev.createBuffer({ size: NUM_PARAMS * 4, usage: S });
+    this.gEnv = dev.createBuffer({ size: N * 8 * 4, usage: S });
+    this.gObs = dev.createBuffer({ size: total * OBS_DIM * 4, usage: S });
+    this.gStep = dev.createBuffer({ size: total * 4 * 4, usage: S });
+    this.gVal = dev.createBuffer({ size: (T_STEPS + 1) * N * 4, usage: S });
+    this.gAdvRet = dev.createBuffer({ size: total * 2 * 4, usage: S });
+    this.gEp = dev.createBuffer({ size: N * 3 * 4, usage: S });
+    this.gPartial = dev.createBuffer({ size: (NUM_PARAMS + 1) * NUM_WG * 4, usage: S });
+    this.gGradSum = dev.createBuffer({ size: (NUM_PARAMS + 1) * 4, usage: S });
+    this.gStats = dev.createBuffer({ size: 32 * 4, usage: S });
+
+    // Tiny readback buffers: 512 B (16 visualized carts) + 128 B (scalar stats) = 640 B total!
+    this.rEnv = dev.createBuffer({ size: 16 * 8 * 4, usage: R });
+    this.rStats = dev.createBuffer({ size: 32 * 4, usage: R });
+
+    // Uniform buffers for single-submit batched command encoding
+    this.uRollout = Array.from({ length: T_STEPS }, () => dev.createBuffer({ size: 32, usage: U }));
+    this.uGae = dev.createBuffer({ size: 16, usage: U });
+    const gaeData = new ArrayBuffer(16);
+    new Uint32Array(gaeData, 0, 2).set([N, T_STEPS]);
+    new Float32Array(gaeData, 8, 2).set([GAMMA, LAM]);
+    dev.queue.writeBuffer(this.uGae, 0, gaeData);
+
+    const numMbUpdates = EPOCHS * MINIBATCHES;
+    this.uGrad = Array.from({ length: numMbUpdates }, () => dev.createBuffer({ size: 32, usage: U }));
+    this.uAdam0 = dev.createBuffer({ size: 16, usage: U });
+    this.uAdam1 = dev.createBuffer({ size: 16, usage: U });
+    dev.queue.writeBuffer(this.uAdam0, 0, new Uint32Array([NUM_WG, 0, 0, 0]));
+    dev.queue.writeBuffer(this.uAdam1, 0, new Uint32Array([NUM_WG, 1, 0, 0]));
+
+    // Pipelines
+    const mRollout = dev.createShaderModule({ code: WGSL_ROLLOUT });
+    const mGae = dev.createShaderModule({ code: WGSL_GAE });
+    const mGrad = dev.createShaderModule({ code: WGSL_PPO_GRAD });
+    const mAdam = dev.createShaderModule({ code: WGSL_PPO_ADAM });
+
+    this.pRollout = dev.createComputePipeline({ layout: "auto", compute: { module: mRollout, entryPoint: "step_rollout" } });
+    this.pGae = dev.createComputePipeline({ layout: "auto", compute: { module: mGae, entryPoint: "compute_gae" } });
+    this.pNorm = dev.createComputePipeline({ layout: "auto", compute: { module: mGae, entryPoint: "norm_adv_and_stats" } });
+    this.pGradA = dev.createComputePipeline({ layout: "auto", compute: { module: mGrad, entryPoint: "ppo_grad_actor" } });
+    this.pGradC = dev.createComputePipeline({ layout: "auto", compute: { module: mGrad, entryPoint: "ppo_grad_critic" } });
+    this.pReduce = dev.createComputePipeline({ layout: "auto", compute: { module: mAdam, entryPoint: "reduce_grads" } });
+    this.pAdam = dev.createComputePipeline({ layout: "auto", compute: { module: mAdam, entryPoint: "adam_update" } });
+
+    // Bind groups
+    this.bgRollout = this.uRollout.map((uBuf) => dev.createBindGroup({
+      layout: this.pRollout.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: uBuf } },
+        { binding: 1, resource: { buffer: this.gParams } },
+        { binding: 2, resource: { buffer: this.gEnv } },
+        { binding: 3, resource: { buffer: this.gObs } },
+        { binding: 4, resource: { buffer: this.gStep } },
+        { binding: 5, resource: { buffer: this.gVal } },
+        { binding: 6, resource: { buffer: this.gEp } },
+      ],
+    }));
+
+    this.bgGae = dev.createBindGroup({
+      layout: this.pGae.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.uGae } },
+        { binding: 1, resource: { buffer: this.gStep } },
+        { binding: 2, resource: { buffer: this.gVal } },
+        { binding: 3, resource: { buffer: this.gAdvRet } },
+      ],
+    });
+    this.bgNorm = dev.createBindGroup({
+      layout: this.pNorm.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.uGae } },
+        { binding: 3, resource: { buffer: this.gAdvRet } },
+        { binding: 4, resource: { buffer: this.gEp } },
+        { binding: 5, resource: { buffer: this.gStats } },
+      ],
+    });
+
+    this.bgGradA = this.uGrad.map((uBuf) => dev.createBindGroup({
+      layout: this.pGradA.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: uBuf } },
+        { binding: 1, resource: { buffer: this.gParams } },
+        { binding: 2, resource: { buffer: this.gObs } },
+        { binding: 3, resource: { buffer: this.gStep } },
+        { binding: 4, resource: { buffer: this.gAdvRet } },
+        { binding: 5, resource: { buffer: this.gPartial } },
+      ],
+    }));
+    this.bgGradC = this.uGrad.map((uBuf) => dev.createBindGroup({
+      layout: this.pGradC.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: uBuf } },
+        { binding: 1, resource: { buffer: this.gParams } },
+        { binding: 2, resource: { buffer: this.gObs } },
+        { binding: 4, resource: { buffer: this.gAdvRet } },
+        { binding: 5, resource: { buffer: this.gPartial } },
+      ],
+    }));
+
+    this.bgReduce = dev.createBindGroup({
+      layout: this.pReduce.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.uAdam0 } },
+        { binding: 4, resource: { buffer: this.gPartial } },
+        { binding: 5, resource: { buffer: this.gGradSum } },
+      ],
+    });
+    const makeAdamBg = (uBuf) => dev.createBindGroup({
+      layout: this.pAdam.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: uBuf } },
+        { binding: 1, resource: { buffer: this.gParams } },
+        { binding: 2, resource: { buffer: this.gAdamM } },
+        { binding: 3, resource: { buffer: this.gAdamV } },
+        { binding: 5, resource: { buffer: this.gGradSum } },
+        { binding: 6, resource: { buffer: this.gStats } },
+      ],
+    });
+    this.bgAdam0 = makeAdamBg(this.uAdam0);
+    this.bgAdam1 = makeAdamBg(this.uAdam1);
+    this.gpuReady = true;
+  }
+
+  destroy() {
+    if (!this.gpuReady) return;
+    const bufs = [
+      this.gParams, this.gAdamM, this.gAdamV, this.gEnv, this.gObs, this.gStep, this.gVal,
+      this.gAdvRet, this.gEp, this.gPartial, this.gGradSum, this.gStats, this.rEnv, this.rStats,
+      this.uGae, this.uAdam0, this.uAdam1, ...(this.uRollout || []), ...(this.uGrad || []),
+    ];
+    for (const b of bufs) if (b) b.destroy();
+    this.gpuReady = false;
+  }
+
+  _uploadResetToGpu() {
+    const dev = this.gpu;
+    const statsInit = new Float32Array(32);
+    statsInit[2] = LR;
+    statsInit[3] = 0.0;
+    statsInit[8] = Math.exp(this.params[A_LOGSTD]);
+    dev.queue.writeBuffer(this.gParams, 0, this.params);
+    dev.queue.writeBuffer(this.gAdamM, 0, this.adamM);
+    dev.queue.writeBuffer(this.gAdamV, 0, this.adamV);
+    dev.queue.writeBuffer(this.gEnv, 0, this.envState);
+    dev.queue.writeBuffer(this.gStats, 0, statsInit);
+  }
+
+  async stepIterationGpu() {
+    const dev = this.gpu;
+    const N = this.N;
+    const total = T_STEPS * N;
+    const mbSize = (total / MINIBATCHES) | 0;
+    const wgEnv = Math.ceil(N / 64);
+    const wgReduce = Math.ceil((NUM_PARAMS + 1) / 64);
+
+    // Update lightweight per-step uniforms
+    const uData = new ArrayBuffer(32);
+    const u32 = new Uint32Array(uData);
+    const f32 = new Float32Array(uData);
+    const baseSeed = ((this.iter + 1) * 1664525 + 1013904223) >>> 0;
+    for (let t = 0; t < T_STEPS; t++) {
+      u32[0] = N; u32[1] = t; f32[2] = this.gravity;
+      f32[3] = t === 0 ? this.pendingDisturb : 0.0;
+      u32[4] = baseSeed;
+      dev.queue.writeBuffer(this.uRollout[t], 0, uData);
+    }
+    this.pendingDisturb = 0.0;
+
+    const gData = new Uint32Array(8);
+    let mIdx = 0;
+    for (let ep = 0; ep < EPOCHS; ep++) {
+      const prime = EPOCH_PRIMES[ep % EPOCH_PRIMES.length];
+      const permOff = ((baseSeed + ep * 2654435761) >>> 0) % total;
+      for (let mb = 0; mb < MINIBATCHES; mb++) {
+        gData[0] = total; gData[1] = mbSize; gData[2] = mb * mbSize;
+        gData[3] = prime; gData[4] = permOff; gData[5] = NUM_WG;
+        dev.queue.writeBuffer(this.uGrad[mIdx++], 0, gData);
+      }
+    }
+
+    // Encode ENTIRE PPO iteration (Rollout + GAE + 16 Minibatch Updates) in ONE single compute pass!
+    const enc = dev.createCommandEncoder();
+    enc.clearBuffer(this.gEp);
+
+    const pass = enc.beginComputePass();
+    pass.setPipeline(this.pRollout);
+    for (let t = 0; t < T_STEPS; t++) {
+      pass.setBindGroup(0, this.bgRollout[t]);
+      pass.dispatchWorkgroups(wgEnv);
+    }
+
+    pass.setPipeline(this.pGae);
+    pass.setBindGroup(0, this.bgGae);
+    pass.dispatchWorkgroups(wgEnv);
+
+    pass.setPipeline(this.pNorm);
+    pass.setBindGroup(0, this.bgNorm);
+    pass.dispatchWorkgroups(1);
+
+    mIdx = 0;
+    for (let ep = 0; ep < EPOCHS; ep++) {
+      for (let mb = 0; mb < MINIBATCHES; mb++) {
+        const allowAdapt = (ep > 0 || mb > 0);
+        pass.setPipeline(this.pGradA);
+        pass.setBindGroup(0, this.bgGradA[mIdx]);
+        pass.dispatchWorkgroups(NUM_WG);
+
+        pass.setPipeline(this.pGradC);
+        pass.setBindGroup(0, this.bgGradC[mIdx]);
+        pass.dispatchWorkgroups(NUM_WG);
+        mIdx++;
+
+        pass.setPipeline(this.pReduce);
+        pass.setBindGroup(0, this.bgReduce);
+        pass.dispatchWorkgroups(wgReduce);
+
+        pass.setPipeline(this.pAdam);
+        pass.setBindGroup(0, allowAdapt ? this.bgAdam1 : this.bgAdam0);
+        pass.dispatchWorkgroups(1);
+      }
+    }
+    pass.end();
+
+    // Read back ONLY 640 bytes (16 visualized carts + 32 scalar stats)!
+    enc.copyBufferToBuffer(this.gEnv, 0, this.rEnv, 0, 16 * 8 * 4);
+    enc.copyBufferToBuffer(this.gStats, 0, this.rStats, 0, 32 * 4);
+    dev.queue.submit([enc.finish()]);
+
+    await Promise.all([this.rEnv.mapAsync(GPUMapMode.READ), this.rStats.mapAsync(GPUMapMode.READ)]);
+    this.envState.set(new Float32Array(this.rEnv.getMappedRange()), 0);
+    const st = new Float32Array(this.rStats.getMappedRange()).slice();
+    this.rEnv.unmap();
+    this.rStats.unmap();
+
+    this.lr = st[2];
+    const cnt = st[6];
+    const meanLen = cnt > 0 ? st[4] : MAX_EP_STEPS;
+    const meanRet = cnt > 0 ? st[5] : (this.history.length ? this.history[this.history.length - 1].ret : 0);
+    return { meanLen, meanRet, std: st[8] };
+  }
+
+  _evalMlpCpu(obsOff, w1o, b1o, w2o, b2o, w3o, b3o, h1, h2) {
+    const p = this.params, obs = this.bufObs;
+    for (let j = 0; j < HID; j++) {
+      let acc = p[b1o + j];
+      for (let k = 0; k < OBS_DIM; k++) acc += obs[obsOff + k] * p[w1o + k * HID + j];
+      h1[j] = Math.tanh(acc);
+    }
+    let out = p[b3o];
+    for (let j = 0; j < HID; j++) {
+      let acc = p[b2o + j];
+      for (let k = 0; k < HID; k++) acc += h1[k] * p[w2o + k * HID + j];
+      const a = Math.tanh(acc);
+      h2[j] = a;
+      out += a * p[w3o + j];
+    }
+    return out;
+  }
+
+  stepIterationCpu() {
+    const N = this.N, p = this.params, st = this.envState;
+    const u32 = new Uint32Array(st.buffer);
+    const logStd = Math.max(-3.0, Math.min(0.5, p[A_LOGSTD]));
+    const std = Math.exp(logStd);
+    this.epOut.fill(0);
+
+    const rand01 = (idx) => {
+      let x = u32[idx];
+      x = ((x ^ 61) ^ (x >>> 16)) >>> 0;
+      x = Math.imul(x, 9) >>> 0;
+      x = (x ^ (x >>> 4)) >>> 0;
+      x = Math.imul(x, 0x27d4eb2d) >>> 0;
+      x = (x ^ (x >>> 15)) >>> 0;
+      u32[idx] = x;
+      return (x & 0xffffff) / 16777216;
+    };
+
+    const g = this.gravity;
+    for (let t = 0; t < T_STEPS; t++) {
+      const dist = t === 0 ? this.pendingDisturb : 0.0;
+      for (let i = 0; i < N; i++) {
+        const b = i * 8;
+        let x = st[b], xd = st[b + 1], th = st[b + 2], thd = st[b + 3];
+        let prevAct = st[b + 4], stepCnt = st[b + 5], epRet = st[b + 6];
+        if (dist !== 0) thd += dist * (rand01(b + 7) * 2 - 1);
+
+        const slot = t * N + i, oo = slot * OBS_DIM;
+        this.bufObs[oo] = x * 0.5; this.bufObs[oo + 1] = xd * 0.5;
+        this.bufObs[oo + 2] = Math.sin(th); this.bufObs[oo + 3] = Math.cos(th);
+        this.bufObs[oo + 4] = thd * 0.25; this.bufObs[oo + 5] = prevAct;
+
+        const mu = this._evalMlpCpu(oo, A_W1, A_B1, A_W2, A_B2, A_W3, A_B3, this.h1A, this.h2A);
+        const val = this._evalMlpCpu(oo, C_W1, C_B1, C_W2, C_B2, C_W3, C_B3, this.h1C, this.h2C);
+        const u1 = Math.max(1e-7, rand01(b + 7)), u2 = rand01(b + 7);
+        const eps = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307 * u2);
+        const act = mu + std * eps;
+        const s4 = slot * 4;
+        this.bufStep[s4] = act;
+        this.bufStep[s4 + 1] = -0.5 * eps * eps - logStd - 0.9189385332;
+        this.bufVal[slot] = val;
+
+        const ac = Math.max(-1, Math.min(1, act));
+        const force = ac * MAX_FORCE;
+        const dt = 0.01, mp = 0.15, l = 0.5, tm = 1.15;
+        for (let sub = 0; sub < 2; sub++) {
+          const s1 = Math.sin(th), c1 = Math.cos(th);
+          const tmp1 = (force + mp * l * thd * thd * s1) / tm;
+          const thdd1 = (g * s1 - c1 * tmp1 - 0.005 * thd) / (l * (4 / 3 - (mp * c1 * c1) / tm));
+          const thm = th + 0.5 * dt * thd, thdm = thd + 0.5 * dt * thdd1;
+          const s2 = Math.sin(thm), c2 = Math.cos(thm);
+          const tmp2 = (force + mp * l * thdm * thdm * s2) / tm;
+          const thdd2 = (g * s2 - c2 * tmp2 - 0.005 * thdm) / (l * (4 / 3 - (mp * c2 * c2) / tm));
+          const xdd2 = tmp2 - (mp * l * thdd2 * c2) / tm;
+          xd = (xd + dt * xdd2) * 0.9995; x += dt * xd;
+          thd += dt * thdd2; th += dt * thd;
+        }
+        stepCnt += 1;
+        const fell = Math.abs(x) > MAX_X || Math.abs(th) > MAX_THETA;
+        const to = !fell && stepCnt >= MAX_EP_STEPS;
+        const done = fell || to;
+        const rew = fell ? -2.0 : 1.0 - 0.5 * th * th - 0.05 * x * x - 0.01 * ac * ac;
+        epRet += rew;
+        this.bufStep[s4 + 2] = rew;
+        this.bufStep[s4 + 3] = fell ? 1.0 : (to ? 2.0 : 0.0);
+        if (done) {
+          this.epOut[i * 3] += stepCnt;
+          this.epOut[i * 3 + 1] += epRet;
+          this.epOut[i * 3 + 2] += 1;
+          x = (rand01(b + 7) * 2 - 1) * 0.10; xd = (rand01(b + 7) * 2 - 1) * 0.10;
+          th = (rand01(b + 7) * 2 - 1) * 0.08; thd = (rand01(b + 7) * 2 - 1) * 0.10;
+          prevAct = 0; stepCnt = 0; epRet = 0;
+        } else {
+          prevAct = ac;
+        }
+        st[b] = x; st[b + 1] = xd; st[b + 2] = th; st[b + 3] = thd;
+        st[b + 4] = prevAct; st[b + 5] = stepCnt; st[b + 6] = epRet;
+      }
+    }
+    this.pendingDisturb = 0.0;
+
+    // Bootstrap final values
+    const tmpObs = new Float32Array(OBS_DIM);
+    for (let i = 0; i < N; i++) {
+      const b = i * 8;
+      tmpObs[0] = st[b] * 0.5; tmpObs[1] = st[b + 1] * 0.5;
+      tmpObs[2] = Math.sin(st[b + 2]); tmpObs[3] = Math.cos(st[b + 2]);
+      tmpObs[4] = st[b + 3] * 0.25; tmpObs[5] = st[b + 4];
+      let out = p[C_B3];
+      for (let j = 0; j < HID; j++) {
+        let a1 = p[C_B1 + j];
+        for (let k = 0; k < OBS_DIM; k++) a1 += tmpObs[k] * p[C_W1 + k * HID + j];
+        this.h1C[j] = Math.tanh(a1);
+      }
+      for (let j = 0; j < HID; j++) {
+        let a2 = p[C_B2 + j];
+        for (let k = 0; k < HID; k++) a2 += this.h1C[k] * p[C_W2 + k * HID + j];
+        out += Math.tanh(a2) * p[C_W3 + j];
+      }
+      this.bufVal[T_STEPS * N + i] = out;
+    }
+
+    // GAE + PPO Update
+    const total = T_STEPS * N;
+    let advSum = 0, advSq = 0;
+    for (let i = 0; i < N; i++) {
+      let gae = 0;
+      for (let t = T_STEPS - 1; t >= 0; t--) {
+        const s = t * N + i, s4 = s * 4;
+        const dFlag = this.bufStep[s4 + 3];
+        const isDone = dFlag > 0.5 ? 1.0 : 0.0;
+        const isTimeout = dFlag > 1.5 ? 1.0 : 0.0;
+        const nonTerm = 1.0 - isDone;
+        const rEff = this.bufStep[s4 + 2] + isTimeout * GAMMA * this.bufVal[s];
+        const delta = rEff + GAMMA * this.bufVal[(t + 1) * N + i] * nonTerm - this.bufVal[s];
+        gae = delta + GAMMA * LAM * nonTerm * gae;
+        this.bufAdv[s] = gae;
+        this.bufRet[s] = gae + this.bufVal[s];
+        advSum += gae; advSq += gae * gae;
+      }
+    }
+    const advMean = advSum / total;
+    const advInvStd = 1.0 / (Math.sqrt(Math.max(1e-8, advSq / total - advMean * advMean)) + 1e-8);
+    for (let s = 0; s < total; s++) this.bufAdv[s] = (this.bufAdv[s] - advMean) * advInvStd;
+
+    const grad = this.grads, obs = this.bufObs;
+    const h1A = this.h1A, h2A = this.h2A, h1C = this.h1C, h2C = this.h2C;
+    const dH1 = this.dH1, dH2 = this.dH2;
+    const mbSize = Math.floor(total / MINIBATCHES);
+
+    for (let ep = 0; ep < EPOCHS; ep++) {
+      for (let i = total - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        const tmp = this.perm[i]; this.perm[i] = this.perm[j]; this.perm[j] = tmp;
+      }
+      for (let mb = 0; mb < MINIBATCHES; mb++) {
+        grad.fill(0);
+        const start = mb * mbSize, end = start + mbSize;
+        const invB = 1.0 / mbSize;
+        const ls = Math.max(-3.0, Math.min(0.5, p[A_LOGSTD]));
+        const sd = Math.exp(ls), invVar = 1.0 / (sd * sd);
+        let klSum = 0;
+
+        for (let idx = start; idx < end; idx++) {
+          const s = this.perm[idx], oo = s * OBS_DIM;
+          const mu = this._evalMlpCpu(oo, A_W1, A_B1, A_W2, A_B2, A_W3, A_B3, h1A, h2A);
+          const val = this._evalMlpCpu(oo, C_W1, C_B1, C_W2, C_B2, C_W3, C_B3, h1C, h2C);
+
+          const diff = this.bufStep[s * 4] - mu;
+          const logp = -0.5 * diff * diff * invVar - ls - 0.9189385332;
+          const dkl = this.bufStep[s * 4 + 1] - logp;
+          const ratio = Math.exp(Math.max(-10, Math.min(10, -dkl)));
+          klSum += (ratio - 1.0 + dkl);
+          const adv = this.bufAdv[s];
+
+          let dLogp = 0;
+          if (!((adv > 0 && ratio > 1 + CLIP_EPS) || (adv < 0 && ratio < 1 - CLIP_EPS))) {
+            dLogp = -adv * ratio * invB;
+          }
+          const dMu = dLogp * (diff * invVar);
+          grad[A_LOGSTD] += dLogp * (diff * diff * invVar - 1.0) - ENT_COEF * invB;
+
+          grad[A_B3] += dMu;
+          for (let j = 0; j < HID; j++) {
+            grad[A_W3 + j] += h2A[j] * dMu;
+            dH2[j] = dMu * p[A_W3 + j] * (1.0 - h2A[j] * h2A[j]);
+            grad[A_B2 + j] += dH2[j];
+          }
+          for (let k = 0; k < HID; k++) {
+            let acc = 0;
+            const hk = h1A[k], row = A_W2 + k * HID;
+            for (let j = 0; j < HID; j++) { grad[row + j] += hk * dH2[j]; acc += dH2[j] * p[row + j]; }
+            dH1[k] = acc * (1.0 - hk * hk);
+            grad[A_B1 + k] += dH1[k];
+          }
+          for (let k = 0; k < OBS_DIM; k++) {
+            const ok = obs[oo + k], row = A_W1 + k * HID;
+            for (let j = 0; j < HID; j++) grad[row + j] += ok * dH1[j];
+          }
+
+          const dVal = VF_COEF * 2.0 * (val - this.bufRet[s]) * invB;
+          grad[C_B3] += dVal;
+          for (let j = 0; j < HID; j++) {
+            grad[C_W3 + j] += h2C[j] * dVal;
+            dH2[j] = dVal * p[C_W3 + j] * (1.0 - h2C[j] * h2C[j]);
+            grad[C_B2 + j] += dH2[j];
+          }
+          for (let k = 0; k < HID; k++) {
+            let acc = 0;
+            const hk = h1C[k], row = C_W2 + k * HID;
+            for (let j = 0; j < HID; j++) { grad[row + j] += hk * dH2[j]; acc += dH2[j] * p[row + j]; }
+            dH1[k] = acc * (1.0 - hk * hk);
+            grad[C_B1 + k] += dH1[k];
+          }
+          for (let k = 0; k < OBS_DIM; k++) {
+            const ok = obs[oo + k], row = C_W1 + k * HID;
+            for (let j = 0; j < HID; j++) grad[row + j] += ok * dH1[j];
+          }
+        }
+
+        const meanKl = klSum * invB;
+        if (ep > 0 || mb > 0) {
+          if (meanKl > 0.025) this.lr = Math.max(1e-4, this.lr / 1.5);
+          else if (meanKl < 0.006) this.lr = Math.min(3e-3, this.lr * 1.2);
+        }
+        let gSqA = 0, gSqC = 0;
+        for (let k = 0; k < C_W1; k++) gSqA += grad[k] * grad[k];
+        for (let k = C_W1; k < NUM_PARAMS; k++) gSqC += grad[k] * grad[k];
+        const scA = gSqA > 1.0 ? 1.0 / Math.sqrt(gSqA) : 1.0;
+        const scC = gSqC > 1.0 ? 1.0 / Math.sqrt(gSqC) : 1.0;
+        this.adamStep++;
+        const bc1 = 1.0 - Math.pow(0.9, this.adamStep);
+        const bc2 = 1.0 - Math.pow(0.999, this.adamStep);
+        for (let k = 0; k < NUM_PARAMS; k++) {
+          const gk = grad[k] * (k < C_W1 ? scA : scC);
+          const m = (this.adamM[k] = 0.9 * this.adamM[k] + 0.1 * gk);
+          const v = (this.adamV[k] = 0.999 * this.adamV[k] + 0.001 * gk * gk);
+          p[k] -= this.lr * (m / bc1) / (Math.sqrt(v / bc2) + 1e-8);
+        }
+        p[A_LOGSTD] = Math.max(-2.5, Math.min(0.2, p[A_LOGSTD]));
+      }
+    }
+
+    let sumLen = 0, sumRet = 0, cnt = 0;
+    for (let i = 0; i < N; i++) {
+      sumLen += this.epOut[i * 3];
+      sumRet += this.epOut[i * 3 + 1];
+      cnt += this.epOut[i * 3 + 2];
+    }
+    const meanLen = cnt > 0 ? sumLen / cnt : MAX_EP_STEPS;
+    const meanRet = cnt > 0 ? sumRet / cnt : (this.history.length ? this.history[this.history.length - 1].ret : 0);
+    return { meanLen, meanRet, std: Math.exp(p[A_LOGSTD]) };
+  }
+
+  async stepIteration() {
+    const t0 = performance.now();
+    const res = this.gpu ? await this.stepIterationGpu() : this.stepIterationCpu();
+    const ms = Math.max(0.1, performance.now() - t0);
+    this.iter++;
+    if (res.meanLen > this.bestLen) this.bestLen = res.meanLen;
+    this.history.push({ iter: this.iter, len: res.meanLen, ret: res.meanRet });
+    if (this.history.length > 240) this.history.shift();
+    return { meanLen: res.meanLen, meanRet: res.meanRet, std: res.std, ms, sps: (this.N * T_STEPS) / (ms / 1000) };
+  }
+}
+
+// =============================================================================
+// Visualization (16 Parallel CartPoles + Live Reward Chart)
+// =============================================================================
+const simCtx = document.getElementById("simCanvas").getContext("2d");
+const chartCtx = document.getElementById("chartCanvas").getContext("2d");
+
+function drawSim(trainer) {
+  const ctx = simCtx, W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.fillStyle = "#080c13";
+  ctx.fillRect(0, 0, W, H);
+  const cols = 4, rows = 4, cw = W / cols, ch = H / rows;
+  const st = trainer.envState;
+  for (let idx = 0; idx < 16; idx++) {
+    const col = idx % cols, row = (idx / cols) | 0;
+    const ox = col * cw + cw * 0.5, oy = row * ch + ch * 0.72;
+    ctx.strokeStyle = "#172236";
+    ctx.strokeRect(col * cw + 2, row * ch + 2, cw - 4, ch - 4);
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(col * cw + 14, oy); ctx.lineTo((col + 1) * cw - 14, oy); ctx.stroke();
+
+    const x = st[idx * 8 + 0], th = st[idx * 8 + 2], act = st[idx * 8 + 4], age = st[idx * 8 + 5];
+    const cx = ox + (x / MAX_X) * (cw * 0.36);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(cx - 13, oy - 7, 26, 14);
+    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, oy); ctx.lineTo(cx + act * 22, oy); ctx.stroke();
+    const plen = ch * 0.44;
+    const px = cx + Math.sin(th) * plen, py = oy - Math.cos(th) * plen;
+    const ok = Math.abs(th) < 0.15;
+    ctx.strokeStyle = ok ? "#34d399" : "#f87171"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx, oy - 4); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = ok ? "#6ee7b7" : "#fca5a5";
+    ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#64748b"; ctx.font = "11px monospace";
+    ctx.fillText(`#${idx} t=${age | 0}`, col * cw + 8, row * ch + 16);
+  }
+}
+
+function drawChart(history) {
+  const ctx = chartCtx, W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.fillStyle = "#080c13"; ctx.fillRect(0, 0, W, H);
+  const pad = { l: 44, r: 16, t: 18, b: 30 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  ctx.strokeStyle = "#1b2840"; ctx.lineWidth = 1; ctx.fillStyle = "#64748b"; ctx.font = "11px monospace";
+  for (let g = 0; g <= 5; g++) {
+    const y = pad.t + ph * (1 - g / 5);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(String(g * 100), 8, y + 4);
+  }
+  if (history.length < 2) return;
+  ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < history.length; i++) {
+    const x = pad.l + (i / (history.length - 1)) * pw;
+    const y = pad.t + ph * (1 - Math.min(1, history[i].len / MAX_EP_STEPS));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+// =============================================================================
+// Boot WebGPU (100% GPU-Resident PPO) with Smart CPU Fallback
+// =============================================================================
+let gpuDevice = null;
+const badge = document.getElementById("backendBadge");
+const selEnvs = document.getElementById("selEnvs");
+
+if (navigator.gpu) {
+  try {
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+    if (adapter) {
+      const dev = await adapter.requestDevice();
+      // Validate shader compilation up front so we fall back cleanly on any driver quirk
+      const mods = [WGSL_ROLLOUT, WGSL_GAE, WGSL_PPO_GRAD, WGSL_PPO_ADAM].map((code) => dev.createShaderModule({ code }));
+      const infos = await Promise.all(mods.map((m) => m.getCompilationInfo()));
+      const errs = infos.flatMap((info) => info.messages.filter((m) => m.type === "error"));
+      if (errs.length === 0) {
+        gpuDevice = dev;
+      } else {
+        console.error("WGSL compile error(s), falling back to CPU:", errs.map((e) => `${e.lineNum}:${e.linePos} ${e.message}`));
+      }
+    }
+  } catch (e) { console.warn("WebGPU init fell back to JS:", e); }
+}
+
+const defaultEnvs = gpuDevice ? 1024 : 256;
+selEnvs.value = String(defaultEnvs);
+document.getElementById("lblEnvs").textContent = defaultEnvs.toLocaleString();
+
+if (gpuDevice) {
+  badge.textContent = "100% WebGPU Compute Active (Rollout + PPO on GPU)";
+  badge.classList.add("gpu");
+  document.getElementById("mModeSub").textContent = "WebGPU GPU-resident (640B readback)";
+} else {
+  badge.textContent = "CPU JS Fallback (Enable WebGPU for 100x GPU speed)";
+  badge.classList.add("cpu");
+  document.getElementById("mModeSub").textContent = "JS single-threaded CPU (256 envs)";
+}
+
+let trainer = new CartPolePpoTrainer(defaultEnvs, gpuDevice);
+let running = true;
+
+document.getElementById("btnToggle").onclick = (e) => {
+  running = !running;
+  e.target.textContent = running ? "Pause Training" : "Resume Training";
+};
+document.getElementById("btnReset").onclick = () => trainer.reset();
+document.getElementById("btnPush").onclick = () => { trainer.pendingDisturb = 2.5; };
+selEnvs.onchange = (e) => {
+  const n = parseInt(e.target.value, 10);
+  document.getElementById("lblEnvs").textContent = n.toLocaleString();
+  trainer.destroy();
+  trainer = new CartPolePpoTrainer(n, gpuDevice);
+  trainer.gravity = parseFloat(document.getElementById("selGravity").value);
+};
+document.getElementById("selGravity").onchange = (e) => {
+  trainer.gravity = parseFloat(e.target.value);
+  document.getElementById("lblStage").textContent = `g = ${trainer.gravity.toFixed(2)} m/s²`;
+};
+
+async function loop() {
+  if (running) {
+    const stats = await trainer.stepIteration();
+    document.getElementById("mIter").textContent = String(trainer.iter);
+    document.getElementById("mMs").textContent = `${stats.ms.toFixed(1)} ms / iter`;
+    document.getElementById("mLen").textContent = `${stats.meanLen.toFixed(1)} / ${MAX_EP_STEPS}`;
+    document.getElementById("mRet").textContent = stats.meanRet.toFixed(1);
+    const spsLabel = stats.sps >= 1e6
+      ? `${(stats.sps / 1e6).toFixed(2)}M steps/s`
+      : `${(stats.sps / 1e3).toFixed(1)}k steps/s`;
+    document.getElementById("mSps").textContent = spsLabel;
+    document.getElementById("mStd").textContent = stats.std.toFixed(3);
+    document.getElementById("mLr").textContent = `lr = ${trainer.lr.toExponential(1)}`;
+    document.getElementById("lblBest").textContent = `Best: ${trainer.bestLen.toFixed(1)}`;
+    document.getElementById("mBestSub").textContent = `Best: ${trainer.bestLen.toFixed(1)}`;
+    drawSim(trainer);
+    drawChart(trainer.history);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

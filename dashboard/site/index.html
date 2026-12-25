@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metamorphysics nightly benchmarks</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  :root{--bg:#fff;--fg:#1c2128;--mute:#667;--card:#f6f8fa;--line:#d0d7de;--good:#1a7f37;--bad:#cf222e;--acc:#2f6fdb}
+  @media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mute:#8b949e;--card:#161b22;--line:#30363d;--good:#3fb950;--bad:#f85149;--acc:#58a6ff}}
+  *{box-sizing:border-box} body{font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);margin:0 auto;max-width:1240px;padding:20px}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  h1{margin:0} h2{margin:26px 0 8px;font-size:17px} .sub{color:var(--mute);margin-bottom:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px}
+  .controls label{color:var(--mute)} select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-left:4px;max-width:520px}
+  .controls>label{display:flex;align-items:center;max-width:100%;min-width:0}.controls select{min-width:0}
+  .seg button{background:var(--card);color:var(--fg);border:1px solid var(--line);padding:4px 10px;cursor:pointer;margin-left:-1px}
+  .seg button.on{background:var(--fg);color:var(--bg)} .seg button:first-child{border-radius:6px 0 0 6px;margin-left:4px} .seg button:last-child{border-radius:0 6px 6px 0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:block;color:inherit}
+  .tile:hover{border-color:var(--acc)}
+  .tile a.tile-link{color:inherit;text-decoration:none;display:block}
+  .tile a.tile-link:hover h3{color:var(--acc)}
+  .tile-metric{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:6px}
+  .tile select.scen{margin-left:auto;font-size:12px;padding:2px 6px;max-width:100%}
+  .tile img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;background:#222} .tile .body{padding:10px 12px}
+  .tile h3{margin:0;font-size:15px} .big{font-size:24px;font-weight:600} .tile canvas{height:48px!important;margin-top:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+  .top{display:grid;grid-template-columns:minmax(300px,560px) 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+  .card h3{margin:0 0 2px;font-size:14px} .card img{width:100%;border-radius:6px;display:block}
+  .mute{color:var(--mute)} .good{color:var(--good)} .bad{color:var(--bad)}
+  table{border-collapse:collapse;width:100%} td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+  td:first-child,th:first-child{text-align:left} .scroll{overflow-x:auto}
+  tr.sel{background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600}
+  tr.pickrow{cursor:pointer} tr.pickrow:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0} dt{color:var(--mute)} dd{margin:0}
+  .notice{padding:12px;border:1px solid var(--line);border-radius:8px;margin:12px 0} .notice pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  @media(max-width:800px){.top,.tiles,.grid{grid-template-columns:1fr}select{max-width:100%}}
+</style></head><body>
+<h1><a href="#" style="color:inherit">Metamorphysics nightly benchmarks</a></h1>
+<div class="sub">Performance tracking over time. <span id="updated"></span></div>
+<div class="controls">
+  <label>GPU <select id="gpu"></select></label>
+  <label>Run <select id="run"></select></label>
+  <span class="seg"><label>Time range</label><span id="range"></span></span>
+</div>
+<div id="loadstatus" class="notice" role="status">Loading benchmark results…</div>
+<div id="home"><div id="tiles" class="tiles"></div>
+  <p class="mute">Click a tile for the charts, stage breakdown and per-scenario table. Use each tile's dropdown to switch scenarios (e.g. 32x32 vs 64x64); the Run selector picks which commit is shown (default: latest).</p></div>
+<div id="detail" hidden>
+  <p><a href="#">&larr; All benchmarks</a></p>
+  <h2 id="dtitle" style="margin-top:0;font-size:20px"></h2><div class="mute" id="dblurb"></div>
+  <div class="top" style="margin-top:12px">
+    <div class="card"><h3>Scene preview</h3><div class="mute" id="previewcap"></div><img id="preview" alt="scene preview"></div>
+    <div class="card"><h3>Run snapshot</h3><dl id="snap"></dl><h3 style="margin-top:14px">Run health</h3><div id="health"></div></div>
+  </div>
+  <h2>Step time (ms/step, lower is better)</h2><div id="grid" class="grid"></div>
+  <h2>Step time breakdown <select id="bd"></select></h2>
+  <div class="card"><canvas id="bdchart" height="90"></canvas>
+  <div class="mute">From a separate --profile run: GPU-synchronised, so the stages add up to more than ms/step. Single-GPU scenarios only.</div></div>
+  <h2>Selected run</h2><div class="card scroll" id="table"></div><div id="issues"></div>
+</div>
+<p class="mute">Data: <code>data/runs/*.json</code>, one file per commit/GPU/host. Entries marked * were measured with uncommitted changes.</p>
+
+<script>
+const $=id=>document.getElementById(id), fmt=x=>x==null?'–':x.toFixed(x<10?3:2);
+const j=async u=>{const response=await fetch(u,{cache:'no-cache'});if(!response.ok)throw new Error(`${u}: HTTP ${response.status}`);return response.json()};
+const COL=['#2f6fdb','#e8742a','#2a9d8f','#9b5de5','#c9a227','#d6336c','#6c757d','#37b24d'];
+const label=r=>r.env.commit+(r.env.dirty?'*':'');
+let rangeDays=0, charts=[], rs=[], idx, all, runIdx=-1;
+const picked={};
+(async()=>{
+  idx=await j('data/index.json'); $('updated').textContent='Updated '+idx.updated.replace('T',' ').replace('+00:00',' UTC');
+  all=(await Promise.all(idx.runs.map(r=>j('data/'+r.file)))).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
+  $('gpu').innerHTML=[...new Set(all.map(r=>r.env.gpu))].map(g=>`<option>${g}</option>`).join('');
+  if(all.length) $('gpu').value=all[all.length-1].env.gpu;
+  $('range').innerHTML=[['30d',30],['90d',90],['All',0]].map(([t,d])=>`<button data-d="${d}" class="${d==0?'on':''}">${t}</button>`).join('');
+  $('range').onclick=e=>{if(e.target.dataset.d==null)return;rangeDays=+e.target.dataset.d;[...$('range').children].forEach(b=>b.classList.toggle('on',b===e.target));refresh()};
+  $('gpu').onchange=()=>{runIdx=-1;refresh()};
+  $('run').onchange=()=>{
+    const [i,sid]=$('run').value.split('|');
+    runIdx=+i;
+    const b=bench();
+    if(b&&sid) picked[b.id]=sid;
+    render();
+  };
+  $('bd').onchange=()=>{const b=bench();if(b&&$('bd').value)picked[b.id]=$('bd').value;render()};
+  window.onhashchange=render; refresh();
+})().catch(error=>{$('loadstatus').hidden=false;$('loadstatus').textContent='Could not load the dashboard. '+error.message+'. Generate results with dashboard/run_benchmarks.py and reload.'});
+
+const bench=()=>idx.benchmarks.find(b=>b.id===decodeURIComponent(location.hash.slice(1)));
+const scenarios=b=>idx.scenarios.filter(s=>s.benchmark===b.id);
+const cur=()=>rs[runIdx>=0&&runIdx<rs.length?runIdx:rs.length-1];
+const ok=(r,id)=>r?.results[id]?.status==='ok';
+
+function scenLabel(b,s){
+  const groups=new Set(scenarios(b).map(x=>x.group));
+  if(groups.size<=1)return s.series||s.id;
+  const g=s.group.split(' (')[0].replace(new RegExp('^'+b.id+'\\s*','i'),'').trim();
+  return g?`${g} · ${s.series||s.id}`:(s.series||s.id);
+}
+
+function populateRunSelect(b){
+  if(!rs.length){$('run').innerHTML='';return}
+  if(runIdx<0||runIdx>=rs.length) runIdx=rs.length-1;
+  if(!b){
+    $('run').innerHTML=rs.map((r,i)=>`<option value="${i}">${label(r)} · ${r.timestamp.slice(0,16).replace('T',' ')} · ${r.env.host}</option>`).reverse().join('');
+    $('run').value=String(runIdx);
+    return;
+  }
+  const list=scenarios(b);
+  const opts=[];
+  for(let i=rs.length-1;i>=0;i--){
+    const r=rs[i], base=`${label(r)} · ${r.timestamp.slice(0,16).replace('T',' ')} · ${r.env.host}`;
+    const present=list.filter(s=>ok(r,s.id));
+    if(present.length){
+      present.forEach(s=>opts.push({val:`${i}|${s.id}`,text:`${base} · ${scenLabel(b,s)}`}));
+    }else{
+      opts.push({val:`${i}|${b.headline}`,text:`${base} · (no ok scenarios)`});
+    }
+  }
+  $('run').innerHTML=opts.map(o=>`<option value="${o.val}">${o.text}</option>`).join('');
+  const wantSid=picked[b.id]||b.headline;
+  const exact=`${runIdx}|${wantSid}`;
+  const match=opts.find(o=>o.val===exact)||opts.find(o=>o.val.startsWith(`${runIdx}|`))||opts[0];
+  if(match){
+    $('run').value=match.val;
+    const [i,sid]=match.val.split('|');
+    runIdx=+i;
+    if(sid) picked[b.id]=sid;
+  }
+}
+
+function refresh(){
+  const cutoff=rangeDays?Date.now()-rangeDays*864e5:0;
+  rs=all.filter(r=>r.env.gpu===$('gpu').value&&Date.parse(r.timestamp)>=cutoff);
+  if(runIdx<0||runIdx>=rs.length) runIdx=rs.length-1;
+  render();
+}
+function render(){
+  charts.forEach(c=>c.destroy());charts=[];
+  $('loadstatus').hidden=!!rs.length;
+  $('loadstatus').textContent=all.length?'No runs match the selected GPU and time range.':'No benchmark results yet. Run dashboard/run_benchmarks.py, then reload this page.';
+  const b=bench(); $('home').hidden=!!b; $('detail').hidden=!b;
+  populateRunSelect(b);
+  if(b) drawDetail(b); else drawHome();
+}
+
+function drawHome(){
+  const r=cur(), i=rs.indexOf(r), prev=rs[i-1], tiles=$('tiles'); tiles.innerHTML='';
+  idx.benchmarks.forEach(b=>{
+    const list=scenarios(b), avail=list.filter(s=>s.id===b.headline||rs.some(x=>ok(x,s.id)));
+    const sid=avail.some(s=>s.id===picked[b.id])?picked[b.id]:b.headline;
+    const h=list.find(s=>s.id===sid)||list[0], v=r?.results[h.id], pv=prev?.results[h.id];
+    let d=''; if(ok(r,h.id)&&ok(prev,h.id)){const p=(v.ms_step/pv.ms_step-1)*100;d=`<span class="${p>5?'bad':p<-5?'good':'mute'}">${p>0?'+':''}${p.toFixed(1)}% vs ${label(prev)}</span>`}
+    const href='#'+encodeURIComponent(b.id);
+    const card=document.createElement('div'); card.className='tile';
+    card.onclick=e=>{if(!e.target.closest('select,a'))location.hash=href};
+    const img=r?.previews?.[b.id];
+    const picker=avail.length>1
+      ?`<select class="scen" aria-label="Scenario for ${b.title}">`+avail.map(s=>`<option value="${s.id}"${s.id===h.id?' selected':''}>${scenLabel(b,s)}</option>`).join('')+`</select>`
+      :`<span class="mute">· ${h.series}</span>`;
+    card.innerHTML=(img?`<a class="tile-link" href="${href}"><img src="data/${img}" alt=""></a>`:'')+`<div class="body"><a class="tile-link" href="${href}"><h3>${b.title}</h3></a><div class="mute">${b.blurb}</div>
+      <div class="tile-metric"><span><span class="big">${ok(r,h.id)?fmt(v.ms_step):'–'}</span> ms/step</span>${picker}</div>${v?.fps?`<div><b>${Math.round(v.fps).toLocaleString()}</b> <span class="mute">fps</span></div>`:''}<div>${d}</div><canvas></canvas></div>`;
+    const sel=card.querySelector('select.scen');
+    if(sel){sel.onclick=e=>e.stopPropagation();sel.onchange=()=>{picked[b.id]=sel.value;render()};}
+    tiles.appendChild(card);
+    const pts=rs.map(x=>ok(x,h.id)?x.results[h.id].ms_step:null);
+    charts.push(new Chart(card.querySelector('canvas'),{type:'line',data:{labels:rs.map(label),datasets:[{data:pts,borderColor:COL[0],pointRadius:2,tension:.2,spanGaps:true}]},
+      options:{animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false,beginAtZero:true}}}}));
+  });
+}
+
+function drawDetail(b){
+  $('dtitle').textContent=b.title; $('dblurb').textContent=b.blurb;
+  const list=scenarios(b), r=cur();
+  const selSid=picked[b.id]||b.headline;
+  const selScen=list.find(s=>s.id===selSid)||list[0];
+  // time series, one chart per group
+  const grid=$('grid');grid.innerHTML=''; const by={}; list.forEach(s=>(by[s.group]??=[]).push(s));
+  Object.entries(by).forEach(([title,ss])=>{
+    const last=rs[rs.length-1], el=document.createElement('div');el.className='card';
+    el.innerHTML=`<h3>${title}</h3><div class="mute">latest: `+ss.map(s=>`${s.series} <b>${fmt(last?.results[s.id]?.ms_step)}</b>`).join(' · ')+`</div><canvas></canvas>`;
+    grid.appendChild(el);
+    charts.push(new Chart(el.querySelector('canvas'),{type:'line',data:{labels:rs.map(label),datasets:ss.map((s,i)=>({label:s.series||s.id,borderColor:COL[i%8],backgroundColor:COL[i%8],tension:.15,pointRadius:s.id===selSid?5:3,borderWidth:s.id===selSid?3:2,spanGaps:true,
+      data:rs.map(x=>ok(x,s.id)?x.results[s.id].ms_step:null)}))},
+      options:{onClick:(e,els)=>{if(els.length){runIdx=els[0].index;const hit=ss[els[0].datasetIndex];if(hit)picked[b.id]=hit.id;render()}},plugins:{tooltip:{callbacks:{afterLabel:c=>rs[c.dataIndex].env.subject}}},scales:{y:{beginAtZero:true}}}}));
+  });
+  // breakdown
+  const withStages=list.filter(s=>rs.some(x=>x.results[s.id]?.stages));
+  $('bd').innerHTML=withStages.map(s=>`<option value="${s.id}">${scenLabel(b,s)}</option>`).join('');
+  if(withStages.some(s=>s.id===selSid))$('bd').value=selSid;
+  const id=$('bd').value;
+  if(id){const names=[...new Set(rs.flatMap(x=>Object.keys(x.results[id]?.stages||{})))];
+    charts.push(new Chart($('bdchart'),{type:'bar',data:{labels:rs.map(label),datasets:names.map((n,i)=>({label:n,backgroundColor:COL[i%8],data:rs.map(x=>x.results[id]?.stages?.[n]??null)}))},
+      options:{scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'ms/frame'}}}}}));}
+  // selected run
+  $('snap').textContent='';$('health').textContent='';$('issues').textContent='';
+  $('preview').parentElement.hidden=!r?.previews?.[b.id];
+  $('preview').removeAttribute('src');$('preview').style.display='none';$('previewcap').textContent='No preview recorded for this run';
+  if(!r){$('table').textContent='No runs.';return}
+  const prev=rs[rs.indexOf(r)-1], img=r.previews?.[b.id];
+  $('preview').parentElement.hidden=!img;
+  $('preview').src=img?'data/'+img:''; $('preview').style.display=img?'block':'none';
+  $('previewcap').textContent=img?b.blurb:'no preview recorded for this run';
+  const sv=selScen?r.results[selScen.id]:null;
+  const snapObj={Commit:label(r),Scenario:selScen?scenLabel(b,selScen):'–'};
+  if(sv?.status==='ok'){snapObj['Step time']=`${fmt(sv.ms_step)} ms/step`+(sv.fps?` (${Math.round(sv.fps).toLocaleString()} fps)`:'');}
+  Object.assign(snapObj,{Message:r.env.subject,Time:r.timestamp,GPU:r.env.gpu,Driver:r.env.driver,CUDA:r.env.cuda,Host:r.env.host});
+  $('snap').innerHTML=Object.entries(snapObj).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const res=list.map(s=>r.results[s.id]||{status:'not run'}), fail=res.filter(v=>v.status==='fail').length, skipped=res.filter(v=>v.status==='skipped').length, pending=res.filter(v=>v.status==='not run').length, reg=[];
+  if(prev)list.forEach(s=>{if(ok(r,s.id)&&ok(prev,s.id)){const p=(r.results[s.id].ms_step/prev.results[s.id].ms_step-1)*100;if(Math.abs(p)>5)reg.push(`${s.series}: <span class="${p>0?'bad':'good'}">${p>0?'+':''}${p.toFixed(1)}%</span>`)}});
+  $('health').innerHTML=`${res.filter(v=>v.status==='ok').length}/${res.length} scenarios ok`+(fail?` · <span class="bad">${fail} failed</span>`:'')+(skipped?` · ${skipped} skipped`:'')+(pending?` · ${pending} not run`:'')
+    +(prev?`<br>vs ${label(prev)}: `+(reg.length?reg.join('; '):'<span class="good">no change &gt; 5%</span>'):'');
+  const issues=list.flatMap(s=>{const v=r.results[s.id];return [v?.error&&`${s.series||s.id}: ${v.error}`,v?.profile_error&&`${s.series||s.id} profile: ${v.profile_error}`].filter(Boolean)});
+  if(r.preview_errors?.[b.id])issues.push('Preview: '+r.preview_errors[b.id]);
+  if(issues.length){const box=document.createElement('details');box.className='notice';const summary=document.createElement('summary');summary.textContent='Run notes ('+issues.length+')';box.appendChild(summary);const text=document.createElement('pre');text.textContent=issues.join('\n\n');box.appendChild(text);$('issues').appendChild(box)}
+  const st=[...new Set(res.flatMap(v=>Object.keys(v.stages||{})))];
+  $('table').innerHTML=`<table><tr><th>Scenario</th><th>ms/step</th><th title="frames per second; for scenarios with many environments (piper_pick) robots x 1000 / ms per step">fps</th><th>vs prev</th>`+st.map(n=>`<th>${n}</th>`).join('')+'</tr>'
+    +list.map(s=>{const v=r.results[s.id]||{},pv=prev?.results[s.id];
+      const d=v.status==='ok'&&pv?.status==='ok'?(v.ms_step/pv.ms_step-1)*100:null;
+      const cls=`pickrow${s.id===selSid?' sel':''}`;
+      return `<tr class="${cls}" data-sid="${s.id}"><td>${s.group.split(' (')[0]} · ${s.series}</td><td>${v.status==='ok'?fmt(v.ms_step):v.status||'not run'}</td><td>${v.fps?Math.round(v.fps).toLocaleString():'–'}</td><td class="${d>5?'bad':d<-5?'good':'mute'}">${d==null?'–':(d>0?'+':'')+d.toFixed(1)+'%'}</td>`+st.map(n=>`<td>${fmt(v.stages?.[n])}</td>`).join('')+'</tr>'}).join('')+'</table>';
+  $('table').querySelectorAll('tr.pickrow').forEach(tr=>{tr.onclick=()=>{picked[b.id]=tr.dataset.sid;render()}});
+}
+</script></body></html>

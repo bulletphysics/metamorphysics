@@ -1,0 +1,20 @@
+# Build & Python caches
+build/
+build-*/
+**/build/
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.o
+*.a
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+
+# Local benchmark results and viewer captures
+/dashboard/site/data/
+/dashboard/hook.log
+/screenshot.jpg

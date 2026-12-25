@@ -1,0 +1,82 @@
+Wuji Isaac Lab Training Framework
+Copyright 2026 Wuji Technology Co., Ltd.
+
+This product includes software developed by:
+
+- Isaac Lab (BSD-3-Clause)
+  Copyright (c) 2022-2026, The Isaac Lab Project Developers
+  https://github.com/isaac-sim/IsaacLab
+  Adapted from Isaac Lab v2.3.2 (original BSD-3-Clause headers retained):
+    scripts/rsl_rl/train.py, scripts/rsl_rl/play.py, scripts/rsl_rl/cli_args.py
+      (from scripts/reinforcement_learning/rsl_rl/)
+  Derived from Isaac Lab v2.3.2 internals (re-implemented device-to-host-sync-free variants;
+  each file header retains the Isaac Lab copyright line):
+    src/wuji_isaaclab/tasks/reorient/reorient_env.py
+      (ManagerBasedRLEnv.load_managers / _reset_idx / reset / step)
+    src/wuji_isaaclab/tasks/reorient/managers.py
+      (ActionManager / RewardManager / TerminationManager / CurriculumManager / EventManager)
+    src/wuji_isaaclab/tasks/reorient/history_buffer.py (utils.buffers.CircularBuffer)
+    src/wuji_isaaclab/tasks/reorient/mdp/contacts.py (sensors.ContactSensor)
+    src/wuji_isaaclab/tasks/reorient/mdp/commands.py (managers.CommandTerm.reset)
+    src/wuji_isaaclab/tasks/reorient/reorient_env_cfg.py (terrains.TerrainImporter.import_ground_plane)
+  The Isaac Lab license (BSD-3-Clause) is reproduced in full at the end of this file.
+
+- rsl-rl (BSD-3-Clause)
+  Copyright (c) 2026, ETH Zurich
+  Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES
+  https://github.com/leggedrobotics/rsl_rl
+  Used as the rsl-rl-lib 5.4.2 PyPI dependency (not vendored).
+
+- wuji-description (MIT)
+  Copyright (c) 2025 Wuji Technology
+  https://github.com/wuji-technology/wuji-description
+  Included as a git submodule at third_party/wuji-description/ (Wuji Hand 2 USD assets).
+
+- mjlab (Apache-2.0)
+  Copyright 2025, The mjlab Developers
+  https://github.com/mujocolab/mjlab
+  src/wuji_isaaclab/rl/rsl_rl_cfg.py follows its mjlab.rl.config runner config,
+  and src/wuji_isaaclab/tasks/reorient/mdp/metrics.py follows its MetricsManager.
+
+- Isaac Sim (NVIDIA Isaac Sim / Omniverse license; installed by pixi, not redistributed)
+  https://developer.nvidia.com/isaac-sim
+
+- PyTorch (BSD-3-Clause)
+  https://pytorch.org
+
+This NOTICE file is provided per the requirements of Apache License 2.0 §4(d).
+
+--------------------------------------------------------------------------------
+Isaac Lab license (LICENSE file of Isaac Lab v2.3.2, reproduced verbatim)
+--------------------------------------------------------------------------------
+
+Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+
+All rights reserved.
+
+SPDX-License-Identifier: BSD-3-Clause
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

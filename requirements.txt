@@ -1,0 +1,8 @@
+# Core build and runtime requirements for Bullet 4 / Metamorphysics (Python 3.12)
+numpy>=1.26
+pybind11>=2.13
+cmake>=3.24
+ninja>=1.11
+pytest>=8.0
+build>=1.0
+imgui-bundle
