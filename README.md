@@ -13,20 +13,6 @@ This early **4.0.0-alpha** release follows
 [Bullet 4's `VERSION`](https://github.com/bulletphysics/bullet4/blob/main/VERSION).
 Python reports the same release as `4.0.0a0`.
 
-**If you use Metamorphysics, Bullet 4, or one of the optimization repositories in your research, please cite:**
-
-```bibtex
-@misc{coumans2026metamorphysicsgpuphysicsengine,
-      title={Metamorphysics: A GPU Physics Engine for Real2Sim2Real Robotics},
-      author={Erwin Coumans and Eric Heiden and Stan Birchfield},
-      year={2026},
-      eprint={2612.29337},
-      archivePrefix={arXiv},
-      primaryClass={cs.RO},
-      url={https://arxiv.org/abs/2612.29337},
-}
-```
-
 ## Start with your coding agent and the Example Browser
 
 > Read AGENTS.md, llms.txt and docs/metamorphysics_quickstart_guide.md. Check my Python build.
@@ -111,3 +97,17 @@ Large language models were used mainly to translate and clean up code.
 - clean-up of build issues, warnings, naming, comments and documentation
 
 Work done with the help of AI coding agents is marked in the git history. Those commits name the agent in a `Co-Authored-By` line.
+
+**If you use Metamorphysics, Bullet 4, or one of the optimization repositories in your research, please cite:**
+
+```bibtex
+@misc{coumans2026metamorphysicsgpuphysicsengine,
+      title={Metamorphysics: A GPU Physics Engine for Real2Sim2Real Robotics},
+      author={Erwin Coumans and Eric Heiden and Stan Birchfield},
+      year={2026},
+      eprint={2612.29337},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2612.29337},
+}
+```
