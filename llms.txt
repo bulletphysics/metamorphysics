@@ -13,6 +13,9 @@ Python reports the same release as `4.0.0a0`.
 - [Metamorphysics: A GPU Physics Engine for Real2Sim2Real Robotics](https://arxiv.org/abs/2612.29337)
 - [Research scope](https://raw.githubusercontent.com/bulletphysics/metamorphysics/main/docs/metamorphysics_quickstart_guide.md#compare-a-prediction-with-a-measurement) — the hardware experiments and live parallel robot twin are outside this software release.
 
+If you use Metamorphysics, Bullet 4, or one of the optimization repositories
+in your research, please cite the Metamorphysics paper above.
+
 ## Check the active installation
 
 Run `python -m metamorphysics.cli --describe --json` for the module path, backends,
