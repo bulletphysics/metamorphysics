@@ -98,6 +98,8 @@ Large language models were used mainly to translate and clean up code.
 
 Work done with the help of AI coding agents is marked in the git history. Those commits name the agent in a `Co-Authored-By` line.
 
+## Citation
+
 **If you use Metamorphysics, Bullet 4, or one of the optimization repositories in your research, please cite:**
 
 ```bibtex
