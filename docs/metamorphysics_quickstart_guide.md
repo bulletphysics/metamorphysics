@@ -821,3 +821,6 @@ or use `$mmp-fast-rl` if your agent has discovered the skill.
 - [Newton integration](../newton_solver/README.md) for Newton scenes and controls.
 - [More agent prompts](../skills/prompts/researcher_prompts.md) and the [sample catalog](../examples/README.md) for follow-up experiments.
 - [Licenses and notices](../LICENSES/README.md) for the included assets and separate projects.
+
+If you use Metamorphysics, Bullet 4, or one of the optimization repositories
+in your research, please cite the Metamorphysics paper above.
